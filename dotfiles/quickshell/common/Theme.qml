@@ -6,24 +6,24 @@ import Quickshell.Io
 
 Singleton {
     id: root
-    // base16 default-dark placeholder until colors come from Nix
-    readonly property color surface: "#21232b"
-    readonly property color surfaceText: "#c8ccd4"
-    readonly property color surfaceVariant: "#2c2f3a"
-    readonly property color surfaceVariantText: "#a3a8b7"
-    readonly property color background: "#21232b"
-    readonly property color backgroundText: "#c8ccd4"
-    readonly property color outline: "#4b4e5a"
-    readonly property color surfaceContainer: "#282a36"
-    readonly property color surfaceContainerHigh: "#2c2f3a"
-    readonly property color surfaceContainerHighest: "#44475a"
-    readonly property color primary: "#f46930"
-    readonly property color secondary: "#4ec9b0"
-    readonly property color primaryText: "#21232b"
-    readonly property color primaryContainer: "#bc6e4a"
-    readonly property color surfaceTint: "#f46930"
-    readonly property color error: "#e25252"
-    readonly property color warning: "#f46930"
+    // Colours are in Colors.qml, which matugen generates (dotfiles/matugen).
+    readonly property color surface: Colors.surface
+    readonly property color surfaceText: Colors.surfaceText
+    readonly property color surfaceVariant: Colors.surfaceVariant
+    readonly property color surfaceVariantText: Colors.surfaceVariantText
+    readonly property color background: Colors.background
+    readonly property color backgroundText: Colors.backgroundText
+    readonly property color outline: Colors.outline
+    readonly property color surfaceContainer: Colors.surfaceContainer
+    readonly property color surfaceContainerHigh: Colors.surfaceContainerHigh
+    readonly property color surfaceContainerHighest: Colors.surfaceContainerHighest
+    readonly property color primary: Colors.primary
+    readonly property color secondary: Colors.secondary
+    readonly property color primaryText: Colors.primaryText
+    readonly property color primaryContainer: Colors.primaryContainer
+    readonly property color surfaceTint: Colors.surfaceTint
+    readonly property color error: Colors.error
+    readonly property color warning: Colors.warning
 
     readonly property int partHeight: 23
     readonly property int partWidth: 24
@@ -108,5 +108,6 @@ Singleton {
         }
     }
 
-    readonly property string backgroundImage: "/home/robin/Code/NixFlake/config/wallpapers/a_car_on_a_road_with_orange_clouds_in_the_sky.jpg"
+    // In dotfiles/quickshell/wallpapers/, which git ignores
+    readonly property string backgroundImage: Quickshell.shellPath("wallpapers/a_car_on_a_road_with_orange_clouds_in_the_sky.jpg")
 }

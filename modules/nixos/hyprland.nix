@@ -18,6 +18,9 @@
       pulse.enable = true;
     };
 
-    home-manager.users.${config.workstation.user}.workstation.hyprland.enable = true;
+    home-manager.users.${config.workstation.user}.workstation = {
+      hyprland.enable = true;
+      matugen.enable = true;
+    };
   };
 }

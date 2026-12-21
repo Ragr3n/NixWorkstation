@@ -43,7 +43,7 @@ local terminal    = "ghostty"
 local fileManager = "nautilus"
 --local menu        = "ignis toggle-window ignis_LAUNCHER"
 --local menu        = "dms ipc call spotlight toggle"
-local menu          = "qs -p /home/robin/Code/NixFlake/config/quickshell/ ipc call launcher toggle"
+local menu          = "qs ipc call launcher toggle"
 
 local browser = "firefox"
 local browser_private = "firefox --private-window"
@@ -61,7 +61,7 @@ local editor = "code"
 hl.on("hyprland.start", function () 
     hl.exec_cmd("systemctl --user start hypridle")
     hl.exec_cmd("bitwarden")
-    hl.exec_cmd("qs -p /home/robin/Code/NixFlake/config/quickshell/")
+    hl.exec_cmd("qs")
 end)
 
 
