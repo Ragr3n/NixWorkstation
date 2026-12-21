@@ -1,0 +1,75 @@
+{
+  description = "Encrypted, Secure Boot NixOS laptop (T480) and the NixOS VM it hosts";
+
+  inputs = {
+    # The "stable" channel in hosts/<name>/host.nix.
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+    home-manager = {
+      url = "github:nix-community/home-manager/release-26.11";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # The "unstable" channel in hosts/<name>/host.nix.
+    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
+    home-manager-unstable = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+
+    disko = {
+      url = "github:nix-community/disko/latest";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    lanzaboote = {
+      url = "github:nix-community/lanzaboote/v1.2.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
+
+  outputs = inputs:
+    let
+      inherit (inputs.nixpkgs) lib;
+
+      # Each channel's nixpkgs and its matching Home Manager.
+      channels = {
+        stable = { inherit (inputs) nixpkgs home-manager; };
+        unstable = {
+          nixpkgs = inputs.nixpkgs-unstable;
+          home-manager = inputs.home-manager-unstable;
+        };
+      };
+
+      # Every directory in hosts/ is a host. Its name is the flake attribute and
+      # the hostname, and its host.nix picks the channel.
+      mkHost = name: _:
+        let
+          host = import ./hosts/${name}/host.nix;
+          inherit (channels.${host.channel}
+            or (throw "hosts/${name}/host.nix: channel must be \"stable\" or \"unstable\""))
+            nixpkgs home-manager;
+        in
+        nixpkgs.lib.nixosSystem {
+          specialArgs = { inherit inputs; };
+          modules = [
+            inputs.disko.nixosModules.disko
+            inputs.lanzaboote.nixosModules.lanzaboote
+            home-manager.nixosModules.home-manager
+            ./modules/nixos
+            ./hosts/${name}
+            {
+              networking.hostName = name;
+              home-manager = {
+                useGlobalPkgs = true;
+                useUserPackages = true;
+                extraSpecialArgs = { inherit inputs; };
+                sharedModules = [ ./modules/home-manager ];
+              };
+            }
+          ];
+        };
+    in
+    {
+      nixosConfigurations = lib.mapAttrs mkHost
+        (lib.filterAttrs (_: type: type == "directory") (builtins.readDir ./hosts));
+    };
+}

@@ -1,0 +1,148 @@
+# NixWorkstation2
+
+A minimal NixOS laptop (`T480`) with disk encryption and Secure Boot. It hosts a NixOS VM (`T480-nixos-01`) and a
+Windows VM.
+
+| Host | Channel | Runs |
+|---|---|---|
+| `T480` | NixOS 26.11 (stable) | libvirt, virt-manager, sway |
+| `T480-nixos-01` | unstable | Hyprland, Quickshell |
+
+```
+flake.nix               inputs and channels; turns every folder in hosts/ into a host
+hosts/<name>/           one machine; the folder name is its hostname
+  host.nix                channel: "stable" or "unstable"
+  default.nix             hardware, user and enabled modules
+  disko.nix               disk layout
+modules/nixos/          system modules, enabled with workstation.<name>.enable
+modules/home-manager/   user modules, loaded on every host
+dotfiles/               linked into ~/.config on the VM; edits apply without a rebuild
+scripts/install.sh      installs a host from the NixOS ISO
+```
+
+To add a host, create a folder in `hosts/` with those three files. `flake.nix` doesn't change.
+
+The commands use `path:` so that Nix also sees files that git doesn't track yet.
+
+## 1. Install the T480
+
+**This wipes the disk named in `hosts/T480/disko.nix`.**
+
+1. In the firmware (F1): UEFI only, Secure Boot **off**, TPM and virtualization (VT-x, VT-d) on.
+2. Boot the NixOS 26.11 minimal ISO, connect to the internet, and copy this repo to the machine.
+3. Check that the disk is the right one: `ls -l /dev/disk/by-id/`
+4. Run the installer. It asks for a disk passphrase and a login password.
+
+   ```sh
+   sudo ./scripts/install.sh T480
+   reboot
+   ```
+
+If it stops after the disk was wiped, reboot the ISO and run it again.
+
+## 2. Turn on Secure Boot
+
+1. Boot the installed system once. It creates the keys and re-signs the boot files. Check both:
+
+   ```sh
+   systemctl status generate-sb-keys prepare-sb-auto-enroll
+   sudo sbctl verify
+   ```
+
+   `sbctl` lists the separate `kernel-*` files as unsigned. That's expected: their hashes are in the signed files.
+2. In the firmware, under Security > Secure Boot, choose **Reset to Setup Mode**. Don't choose "Clear All Secure
+   Boot Keys".
+3. Boot again. The boot loader enrolls the keys and restarts.
+4. In the firmware, turn Secure Boot **on** if it isn't already.
+5. `bootctl status` should say `Secure Boot: enabled (user)`.
+6. Set a supervisor password in the firmware, or anyone can turn Secure Boot off again.
+
+### Optional: unlock the disk with the TPM and a PIN
+
+Do this after Secure Boot works. The passphrase still works as a fallback.
+
+```sh
+sudo systemd-cryptenroll /dev/disk/by-partlabel/disk-main-luks \
+  --tpm2-device=auto --tpm2-pcrs=7 --tpm2-with-pin=yes
+```
+
+### Hardening
+
+The T480 enables `modules/nixos/hardening.nix`. Things you may notice:
+
+- Thunderbolt is off, so Thunderbolt docks don't work. USB-C charging, USB and DisplayPort still do.
+  To use a dock, remove `"thunderbolt"` from the module.
+- Only root can attach a debugger to a running process, so `strace -p` and `gdb -p` need `sudo`.
+- Hibernation is off.
+
+In the firmware (F1), also:
+
+- Set Thunderbolt security to "User Authorization", or disable Thunderbolt.
+- Turn off booting from USB and the network, and lock the boot order.
+- Keep the BIOS up to date with `fwupdmgr update`.
+
+## 3. Create the VMs
+
+Start the default network once, then open virt-manager from sway (`Super+V`):
+
+```sh
+virsh -c qemu:///system net-autostart default
+virsh -c qemu:///system net-start default
+```
+
+Put the ISOs in `/var/lib/libvirt/images`. In both cases, tick **Customize configuration before install**.
+
+### T480-nixos-01
+
+| Setting | Value |
+|---|---|
+| Firmware | UEFI, without Secure Boot |
+| Disk | bus VirtIO (it must be `/dev/vda`), 60 GiB or more |
+| Display | Spice, listen type **None**, OpenGL on |
+| Video | Virtio, 3D acceleration on (Hyprland needs it) |
+
+Boot the NixOS ISO in the VM, copy this repo in, and run `sudo ./scripts/install.sh T480-nixos-01`. After the
+reboot, log in and run `start-hyprland`.
+
+3D acceleration gives the VM access to the laptop's GPU driver, so it's a little less isolated.
+
+### Windows
+
+| Setting | Value |
+|---|---|
+| Firmware | UEFI **with** Secure Boot |
+| TPM | emulated, version 2.0 |
+| Disk and network | VirtIO |
+| Extra CD-ROM | the [virtio-win ISO](https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/stable-virtio/) |
+
+Windows setup shows no disk until you choose **Load driver** and pick `viostor` from the virtio-win CD. Once
+Windows runs, install `virtio-win-guest-tools.exe` from the same CD.
+
+### Keep the VMs apart
+
+VMs on the `default` network can reach each other. To separate them, add a second NAT network in virt-manager
+(Edit > Connection Details > Virtual Networks) and move one VM to it.
+
+## Daily use
+
+```sh
+sway                 # desktop on the T480
+vm T480-nixos-01     # or: one VM full screen, without a desktop
+nmtui                # Wi-Fi
+```
+
+In sway: `Super+Enter` terminal, `Super+V` virt-manager, `Super+L` lock, `Super+Shift+E` exit.
+
+In Hyprland: `Super+Enter` terminal, `Super+Q` close, `Super+1`-`9` workspaces, `Super+Shift+E` exit. When a VM is
+shown inside sway, sway takes the `Super` shortcuts unless the viewer has grabbed the keyboard.
+
+Rebuild or update, on either machine:
+
+```sh
+cd ~/Code/NixWorkstation2
+nix flake update --flake path:.                     # only to update
+sudo nixos-rebuild switch --flake path:.
+```
+
+The VMs themselves aren't described in this repo. Back up `/var/lib/libvirt` if you want to keep them, and run
+`virsh dumpxml <name>` to save a VM's settings.

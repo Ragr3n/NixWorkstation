@@ -1,0 +1,52 @@
+# KVM virtual machines through libvirt. Create them in virt-manager (README.md).
+{ config, lib, pkgs, ... }:
+
+let
+  # Show one VM full screen from the TTY, without a desktop.
+  vm = pkgs.writeShellApplication {
+    name = "vm";
+    runtimeInputs = [ config.virtualisation.libvirtd.package pkgs.cage pkgs.virt-viewer ];
+    text = ''
+      export LIBVIRT_DEFAULT_URI=qemu:///system LC_ALL=C
+      if [ $# -ne 1 ]; then
+        echo "usage: vm <name>"
+        virsh list --all
+        exit 1
+      fi
+      state=$(virsh domstate "$1")
+      if [ "$state" = "shut off" ]; then
+        virsh start "$1"
+      fi
+      exec cage -- virt-viewer --full-screen --wait "$1"
+    '';
+  };
+in
+{
+  options.workstation = {
+    virtualisation.enable = lib.mkEnableOption "libvirt and virt-manager";
+  };
+
+  config = lib.mkIf config.workstation.virtualisation.enable {
+    virtualisation.libvirtd = {
+      enable = true;
+      onBoot = "ignore"; # only start VMs marked autostart
+      onShutdown = "shutdown";
+      qemu = {
+        package = pkgs.qemu_kvm;
+        runAsRoot = false;
+        swtpm.enable = true; # virtual TPM, required by Windows 11
+      };
+    };
+    virtualisation.spiceUSBRedirection.enable = true;
+
+    programs.virt-manager.enable = true;
+    environment.systemPackages = [ vm pkgs.virt-viewer ];
+    users.users.${config.workstation.user}.extraGroups = [ "libvirtd" ];
+
+    # Copy-on-write makes VM disks slow on btrfs. New files inherit +C.
+    systemd.tmpfiles.rules = [
+      "d /var/lib/libvirt/images 0711 root root -"
+      "h /var/lib/libvirt/images - - - - +C"
+    ];
+  };
+}
