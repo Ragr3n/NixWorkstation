@@ -21,6 +21,13 @@ in
         and Home Manager links dotfiles/ from here.
       '';
     };
+
+    unfreePackages = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      example = [ "vscode" ];
+      description = "Names of the only unfree packages allowed. Modules add to it.";
+    };
   };
 
   config = {
@@ -47,6 +54,9 @@ in
     hardware.enableRedistributableFirmware = true;
 
     environment.systemPackages = [ pkgs.git pkgs.vim ];
+
+    nixpkgs.config.allowUnfreePredicate = pkg:
+      builtins.elem (lib.getName pkg) config.workstation.unfreePackages;
 
     nix.settings.experimental-features = [ "nix-command" "flakes" ];
     nix.gc = {

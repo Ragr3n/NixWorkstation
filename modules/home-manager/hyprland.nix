@@ -16,5 +16,14 @@ in
       hypr.source = link "hypr";
       quickshell.source = link "quickshell";
     };
+
+    # Sets XCURSOR_THEME for Hyprland, and the GTK cursor for apps like Ghostty.
+    home.pointerCursor = {
+      package = pkgs.bibata-cursors;
+      name = "Bibata-Modern-Classic";
+      size = 24;
+      gtk.enable = true;
+    };
+    gtk.enable = true; # writes the GTK settings that carry the cursor
   };
 }

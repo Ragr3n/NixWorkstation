@@ -8,5 +8,6 @@
     ./virtualisation.nix
     ./minimal-desktop.nix
     ./hyprland.nix
+    ./vscode.nix
   ];
 }

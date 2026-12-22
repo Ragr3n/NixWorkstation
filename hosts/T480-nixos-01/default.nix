@@ -9,7 +9,10 @@
 
   workstation.user = "robin";
 
-  workstation.hyprland.enable = true;
+  workstation = {
+    hyprland.enable = true;
+    vscode.enable = true;
+  };
 
   nixpkgs.hostPlatform = "x86_64-linux";
   boot.loader.systemd-boot = {

@@ -73,8 +73,8 @@ end)
 
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
--- hl.env("XCURSOR_THEME", "phinger-cursors-light")
--- hl.env("HYPRCURSOR_THEME", "phinger-cursors-light")
+-- The cursor theme (XCURSOR_THEME) is set by Home Manager in
+-- modules/home-manager/hyprland.nix.
 -- hl.env("GTK_THEME", "adw-gtk3-dark")
 -- hl.env("GTK_APPLICATION_PREFER_DARK_THEME", "1")
 -- hl.env("GDK_SCALE", "1")
