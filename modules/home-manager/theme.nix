@@ -14,11 +14,6 @@ in
         inherit (cfg.fonts) size;
       };
     })
-    (lib.mkIf (cfg.fonts.monospace != null) {
-      xdg.configFile."ghostty/config".text = ''
-        font-family = ${cfg.fonts.monospace.name}
-      '';
-    })
     (lib.mkIf (cfg.icons != null) {
       gtk.iconTheme = { inherit (cfg.icons) package name; };
       # Quickshell looks icons up in this theme; read at login.

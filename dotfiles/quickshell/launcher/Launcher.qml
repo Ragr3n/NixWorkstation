@@ -130,7 +130,6 @@ PanelWindow {
             anchors.right: parent.right
             anchors.leftMargin: 12
             anchors.rightMargin: 12
-            anchors.horizontalCenter: parent.horizontalCenter
             clip: true
             model: root.results
             currentIndex: 0

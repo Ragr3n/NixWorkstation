@@ -78,53 +78,33 @@
     100% var(--cut), 100% var(--seam), 0 var(--seam), 0 var(--cut)
   ) !important;
 }
-/* Keep the URL bar the same size when selected: Firefox grows it, and its
-   background further, while the results are open. The overhang goes on :root,
-   where Firefox derives the results' width from it. */
+/* While the results are open the URL bar grows by the growth below on each
+   side, over the toolbar rather than pushing it aside, and the results with it.
+   Firefox grows the background a further overhang past that, which is off so
+   the growth is the whole of it; it goes on :root, where Firefox derives the
+   results' width from it. */
 :root {
   --urlbar-background-overhang-open: 0px !important;
 }
 .urlbar {
-  --urlbar-input-growth-open-block: 0px !important;
-  --urlbar-input-growth-open-inline: 0px !important;
+  --urlbar-input-growth-open-block: 3px !important;
+  --urlbar-input-growth-open-inline: 40px !important;
+}
+/* The input row while the results are open. Firefox pads its contents in by
+   the growth, so they stay put; the usual padding instead moves the search
+   button and text out with the bar's edges. Its outline is off, leaving the
+   one around the bar and results. */
+.urlbar[popover-open] > .urlbar-input-container {
+  padding-inline: var(--urlbar-input-container-padding) !important;
+  outline: none !important;
 }
 /* The search engine button at the start of the URL bar. */
 .searchmode-switcher {
   --button-border-radius: 0 !important;
   /* No fill until hovered. */
   --button-background-color-muted: transparent !important;
-  /* Clear the input row's cut corner. */
+  /* Clear the bar's cut corner. */
   margin-inline-start: 8px !important;
-}
-/* The input row's outline while the results are open. An outline can't be cut,
-   and clipping the row would clip its contents, so the outline is drawn
-   instead: four edges stopping short of the corners, and a diagonal in each. */
-.urlbar[popover-open] > .urlbar-input-container {
-  --cut-border: var(--toolbar-field-border-color);
-  --cut-border-width: var(--urlbar-input-container-border-width-open);
-  --cut-line: transparent 50%, var(--cut-border) 50% calc(50% + var(--cut-border-width)), transparent 0;
-  --cut-edge: linear-gradient(var(--cut-border) 0 0);
-  outline: none !important;
-  background-image:
-    linear-gradient(to bottom right, var(--cut-line)),
-    linear-gradient(to bottom left, var(--cut-line)),
-    linear-gradient(to top left, var(--cut-line)),
-    linear-gradient(to top right, var(--cut-line)),
-    var(--cut-edge), var(--cut-edge), var(--cut-edge), var(--cut-edge) !important;
-  background-position:
-    top left, top right, bottom right, bottom left,
-    top center, bottom center, left center, right center !important;
-  background-size:
-    var(--cut) var(--cut), var(--cut) var(--cut), var(--cut) var(--cut), var(--cut) var(--cut),
-    calc(100% - 2 * var(--cut)) var(--cut-border-width),
-    calc(100% - 2 * var(--cut)) var(--cut-border-width),
-    var(--cut-border-width) calc(100% - 2 * var(--cut)),
-    var(--cut-border-width) calc(100% - 2 * var(--cut)) !important;
-  background-repeat: no-repeat !important;
-  background-origin: border-box !important;
-}
-.urlbar[popover-open][focused] > .urlbar-input-container {
-  --cut-border: var(--toolbar-field-border-color-focus);
 }
 .urlbarView-background {
   border-top-color: transparent !important;
