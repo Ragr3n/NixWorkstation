@@ -106,6 +106,20 @@
   /* Clear the bar's cut corner. */
   margin-inline-start: 8px !important;
 }
+/* Inset the results from the sides, so a highlighted row stops short of the
+   border. Firefox sets this negative to make the highlight flush with the edge;
+   it sizes the results' background from the bar, so that doesn't move. */
+:root {
+  --urlbarview-margin-inline: 4px !important;
+  /* Line the result icons up with the search button's icon (+5px), and their
+     text with the typed text (+21px more); measured with the bar open. */
+  --urlbarview-row-padding-inline: calc(var(--urlbar-icon-padding) + 5px) !important;
+  --urlbarview-icon-margin-end-base: calc(var(--urlbar-icon-padding) + var(--identity-box-margin-inline) + 21px) !important;
+}
+/* Group headings ("Recent Searches") sit 5px left of the icons by default. */
+.urlbarView-row[label]::before {
+  margin-inline-start: calc(var(--urlbarview-row-padding-inline) + 5px) !important;
+}
 .urlbarView-background {
   border-top-color: transparent !important;
   background-image:
