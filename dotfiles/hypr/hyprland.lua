@@ -22,6 +22,12 @@ hl.monitor({
     scale    = "1",
 })
 hl.monitor({
+    output   = "Virtual-1",
+    mode     = "1920x1080@60",
+    position = "auto",
+    scale    = "1",
+})
+hl.monitor({
     output   = "desc:AOC U34G2G4R3 0x00001E8F",
     mode     = "preferred",
     position = "auto-left",

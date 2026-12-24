@@ -57,7 +57,7 @@ in
 
     nixpkgs.config.allowUnfreePredicate = pkg:
       builtins.elem (lib.getName pkg) config.workstation.unfreePackages;
-
+    programs.nix-ld.enable = true;
     nix.settings.experimental-features = [ "nix-command" "flakes" ];
     nix.gc = {
       automatic = true;

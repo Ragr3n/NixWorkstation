@@ -1,0 +1,81 @@
+/* Styles pages Firefox shows in tabs: here, the New Tab page. Linked as part of
+   the profile's chrome/ folder by modules/home-manager/firefox.nix; restart
+   Firefox to apply changes. This file applies to every website, so anything
+   that isn't the shared URL bar is limited to Firefox's start pages below;
+   colors.css limits itself the same way. */
+@import "colors.css";
+/* The New Tab page's search box is an in-page copy of the URL bar. */
+@import "urlbar.css";
+
+@-moz-document url("about:newtab"), url("about:home"), url("about:privatebrowsing") {
+  :root {
+    --newtab-background-color: var(--surface) !important;
+  }
+
+  /* Shortcut tiles, with the URL bar's cut corners. These
+     hold menus and pinned icons that clip-path would cut off, so instead the
+     border is drawn in the background: four edges stopping short of the
+     corners, and in each corner a diagonal with the page's colour outside it. */
+  .top-site-outer .tile {
+    --cut-border: transparent;
+    --cut-page: var(--newtab-background-color);
+    --cut-corner: var(--cut-page) 50%, var(--cut-border) 50% calc(50% + var(--cut-border-width)), transparent 0;
+    --cut-edge: linear-gradient(var(--cut-border) 0 0);
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background-color: var(--surface_container_high) !important;
+    background-image:
+      linear-gradient(to bottom right, var(--cut-corner)),
+      linear-gradient(to bottom left, var(--cut-corner)),
+      linear-gradient(to top left, var(--cut-corner)),
+      linear-gradient(to top right, var(--cut-corner)),
+      var(--cut-edge), var(--cut-edge), var(--cut-edge), var(--cut-edge) !important;
+    background-position:
+      top left, top right, bottom right, bottom left,
+      top center, bottom center, left center, right center !important;
+    background-size:
+      var(--cut) var(--cut), var(--cut) var(--cut), var(--cut) var(--cut), var(--cut) var(--cut),
+      calc(100% - 2 * var(--cut)) var(--cut-border-width),
+      calc(100% - 2 * var(--cut)) var(--cut-border-width),
+      var(--cut-border-width) calc(100% - 2 * var(--cut)),
+      var(--cut-border-width) calc(100% - 2 * var(--cut)) !important;
+    background-repeat: no-repeat !important;
+  }
+
+  /* The search box. It draws itself inside a shadow root that this file can't
+     reach, but it takes its look from variables that rules on the element
+     override. The corners are clipped off the element; while focused, ::after
+     draws the border along the cuts. */
+  content-search-handoff-ui {
+    --content-search-handoff-ui-background-color: var(--surface_container_high) !important;
+    --content-search-handoff-ui-color: var(--on_surface) !important;
+    --content-search-handoff-ui-fill: var(--on_surface) !important;
+    --content-search-handoff-ui-caret-color: var(--on_surface) !important;
+    --content-search-handoff-ui-border-radius: 0 !important;
+    --content-search-handoff-ui-unfocused-border-color: transparent !important;
+    --content-search-handoff-ui-fakefocus-border-color: var(--primary) !important;
+    --content-search-handoff-ui-fakefocus-box-shadow-inner: transparent !important;
+    --content-search-handoff-ui-fakefocus-box-shadow-outer: transparent !important;
+    position: relative;
+    clip-path: polygon(
+      var(--cut) 0, calc(100% - var(--cut)) 0,
+      100% var(--cut), 100% calc(100% - var(--cut)),
+      calc(100% - var(--cut)) 100%, var(--cut) 100%,
+      0 calc(100% - var(--cut)), 0 var(--cut)
+    ) !important;
+  }
+  content-search-handoff-ui[fakefocus]::after {
+    --cut-line: transparent 50%, var(--primary) 50% calc(50% + var(--cut-border-width)), transparent 0;
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(to bottom right, var(--cut-line)) top left / var(--cut) var(--cut),
+      linear-gradient(to bottom left, var(--cut-line)) top right / var(--cut) var(--cut),
+      linear-gradient(to top left, var(--cut-line)) bottom right / var(--cut) var(--cut),
+      linear-gradient(to top right, var(--cut-line)) bottom left / var(--cut) var(--cut);
+    background-repeat: no-repeat;
+  }
+}

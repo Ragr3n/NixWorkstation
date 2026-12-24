@@ -29,8 +29,10 @@ Singleton {
     readonly property int partWidth: 24
     readonly property int fontSize: 13
 
+    // Generic names, which fontconfig resolves to the fonts set in workstation.theme
+    // (modules/nixos/theme.nix). The glyphs need that monospace font to be a Nerd Font.
     readonly property string fontFamily: "sans-serif"
-    readonly property string iconFont: "OpenDyslexicM Nerd Font Mono"
+    readonly property string iconFont: "monospace"
     readonly property int iconSize: 14
 
     // Window border and outer gap as Hyprland draws them, so shell surfaces can match app

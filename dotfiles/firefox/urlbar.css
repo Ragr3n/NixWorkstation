@@ -1,0 +1,140 @@
+/* The URL bar: colours, cut corners and size. Imported by userChrome.css for
+   the toolbar's bar and by userContent.css for the copy of it that the New Tab
+   page uses as its search box (.urlbar[in-page]). Uses colors.css. */
+
+/* URL bar field and its dropdown; the open dropdown takes the focus colours.
+   Names as of Firefox 162, which renamed them (e.g. --urlbarView-* to
+   --urlbarview-*); find current ones in browser/omni.ja under
+   chrome/browser/skin/classic/browser/urlbar/. */
+:root,
+.urlbar[in-page] {
+  --toolbar-field-background-color: var(--surface_container_high) !important;
+  --toolbar-field-text-color: var(--on_surface) !important;
+  --toolbar-field-border-color: transparent !important;
+  --toolbar-field-background-color-focus: var(--surface_container_high) !important;
+  --toolbar-field-text-color-focus: var(--on_surface) !important;
+  --toolbar-field-border-color-focus: var(--primary) !important;
+  --urlbar-background-color: var(--surface_container_high) !important;
+  --urlbar-background-color-focus: var(--surface_container_high) !important;
+  --urlbarview-background-color-hover: var(--surface_container_highest) !important;
+  --urlbarview-text-color-hover: var(--on_surface) !important;
+  --urlbarview-background-color-selected: var(--primary_container) !important;
+  --urlbarview-text-color-selected: var(--on_primary_container) !important;
+  --urlbarview-text-color-secondary: var(--on_surface_variant) !important;
+  --urlbarview-text-color-action: var(--primary) !important;
+  --urlbarview-separator-color: var(--outline_variant) !important;
+}
+/* URLs under each result. */
+.urlbarView {
+  --link-color: var(--tertiary) !important;
+}
+
+/* Cut corners on the URL bar, like Hyprland's windows (rounding_power = 1).
+   clip-path cuts the corners off; a gradient in each corner draws the border
+   along the cut, since a CSS border can't follow it. Open, the bar and the
+   results below it are drawn separately: the bar keeps its top corners cut and
+   the results their bottom ones, so the two make one shape. */
+:root {
+  --cut: 8px;
+  --cut-border-width: 1px;
+}
+.urlbar-background,
+.urlbarView-background {
+  --cut-border: var(--toolbar-field-border-color);
+  --cut-line: transparent 50%, var(--cut-border) 50% calc(50% + var(--cut-border-width)), transparent 0;
+  border: var(--cut-border-width) solid var(--cut-border) !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background-image:
+    linear-gradient(to bottom right, var(--cut-line)),
+    linear-gradient(to bottom left, var(--cut-line)),
+    linear-gradient(to top left, var(--cut-line)),
+    linear-gradient(to top right, var(--cut-line)) !important;
+  background-position: top left, top right, bottom right, bottom left !important;
+  background-size: var(--cut) var(--cut) !important;
+  background-repeat: no-repeat !important;
+  background-origin: border-box !important;
+  clip-path: polygon(
+    var(--cut) 0, calc(100% - var(--cut)) 0,
+    100% var(--cut), 100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%, var(--cut) 100%,
+    0 calc(100% - var(--cut)), 0 var(--cut)
+  ) !important;
+}
+.urlbar:is([focused], [open], [popover-open]) > .urlbar-background,
+.urlbarView-background {
+  --cut-border: var(--toolbar-field-border-color-focus);
+}
+.urlbar[popover-open] > .urlbar-background {
+  /* Where the results begin; Firefox runs both halves past it. */
+  --seam: calc(100% - var(--urlbar-joint-background-overlap) + var(--urlbar-input-growth-open-block));
+  border-bottom-color: transparent !important;
+  background-image:
+    linear-gradient(to bottom right, var(--cut-line)),
+    linear-gradient(to bottom left, var(--cut-line)) !important;
+  clip-path: polygon(
+    var(--cut) 0, calc(100% - var(--cut)) 0,
+    100% var(--cut), 100% var(--seam), 0 var(--seam), 0 var(--cut)
+  ) !important;
+}
+/* Keep the URL bar the same size when selected: Firefox grows it, and its
+   background further, while the results are open. The overhang goes on :root,
+   where Firefox derives the results' width from it. */
+:root {
+  --urlbar-background-overhang-open: 0px !important;
+}
+.urlbar {
+  --urlbar-input-growth-open-block: 0px !important;
+  --urlbar-input-growth-open-inline: 0px !important;
+}
+/* The search engine button at the start of the URL bar. */
+.searchmode-switcher {
+  --button-border-radius: 0 !important;
+  /* No fill until hovered. */
+  --button-background-color-muted: transparent !important;
+  /* Clear the input row's cut corner. */
+  margin-inline-start: 8px !important;
+}
+/* The input row's outline while the results are open. An outline can't be cut,
+   and clipping the row would clip its contents, so the outline is drawn
+   instead: four edges stopping short of the corners, and a diagonal in each. */
+.urlbar[popover-open] > .urlbar-input-container {
+  --cut-border: var(--toolbar-field-border-color);
+  --cut-border-width: var(--urlbar-input-container-border-width-open);
+  --cut-line: transparent 50%, var(--cut-border) 50% calc(50% + var(--cut-border-width)), transparent 0;
+  --cut-edge: linear-gradient(var(--cut-border) 0 0);
+  outline: none !important;
+  background-image:
+    linear-gradient(to bottom right, var(--cut-line)),
+    linear-gradient(to bottom left, var(--cut-line)),
+    linear-gradient(to top left, var(--cut-line)),
+    linear-gradient(to top right, var(--cut-line)),
+    var(--cut-edge), var(--cut-edge), var(--cut-edge), var(--cut-edge) !important;
+  background-position:
+    top left, top right, bottom right, bottom left,
+    top center, bottom center, left center, right center !important;
+  background-size:
+    var(--cut) var(--cut), var(--cut) var(--cut), var(--cut) var(--cut), var(--cut) var(--cut),
+    calc(100% - 2 * var(--cut)) var(--cut-border-width),
+    calc(100% - 2 * var(--cut)) var(--cut-border-width),
+    var(--cut-border-width) calc(100% - 2 * var(--cut)),
+    var(--cut-border-width) calc(100% - 2 * var(--cut)) !important;
+  background-repeat: no-repeat !important;
+  background-origin: border-box !important;
+}
+.urlbar[popover-open][focused] > .urlbar-input-container {
+  --cut-border: var(--toolbar-field-border-color-focus);
+}
+.urlbarView-background {
+  border-top-color: transparent !important;
+  background-image:
+    linear-gradient(to top left, var(--cut-line)),
+    linear-gradient(to top right, var(--cut-line)) !important;
+  background-position: bottom right, bottom left !important;
+  clip-path: polygon(
+    0 var(--urlbar-joint-background-overlap), 100% var(--urlbar-joint-background-overlap),
+    100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%,
+    var(--cut) 100%, 0 calc(100% - var(--cut))
+  ) !important;
+}

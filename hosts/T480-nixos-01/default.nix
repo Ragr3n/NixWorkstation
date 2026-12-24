@@ -12,6 +12,12 @@
   workstation = {
     hyprland.enable = true;
     vscode.enable = true;
+    firefox.enable = true;
+
+    git = {
+      name = "Ragr3n";
+      email = "robin@ragren.com";
+    };
   };
 
   nixpkgs.hostPlatform = "x86_64-linux";

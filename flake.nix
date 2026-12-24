@@ -63,6 +63,7 @@
                 useUserPackages = true;
                 extraSpecialArgs = { inherit inputs; };
                 sharedModules = [ ./modules/home-manager ];
+                backupFileExtension = "bak";
               };
             }
           ];

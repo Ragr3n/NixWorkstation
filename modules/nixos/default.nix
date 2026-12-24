@@ -9,5 +9,8 @@
     ./minimal-desktop.nix
     ./hyprland.nix
     ./vscode.nix
+    ./firefox.nix
+    ./theme.nix
+    ./git.nix
   ];
 }

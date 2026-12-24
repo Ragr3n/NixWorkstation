@@ -1,0 +1,77 @@
+/* Styles Firefox's own interface. Linked as the profile's chrome/ folder by
+   modules/home-manager/firefox.nix; restart Firefox to apply changes.
+   colors.css defines every matugen colour as a variable, e.g. var(--primary),
+   var(--surface_container), var(--on_surface). */
+@import "colors.css";
+@import "urlbar.css";
+
+:root {
+  --tab-border-radius: 0 !important;
+  --urlbar-height: 30px !important;
+  --urlbar-toolbar-height: 32px !important;
+  --urlbar-box-focus-bgcolor: transparent !important;
+  --urlbar-box-bgcolor: transparent !important;
+  --urlbar-container-height: 34px !important;
+  --urlbar-border-radius: 0px !important;
+  --button-border-radius: 15px !important;
+  --button-background-color: transparent !important;
+}
+    #tabbrowser-tabs {
+      border-inline-start: none !important;
+    }
+    #input{
+      /*--input-text-background-color: ${config.modules.theme.colors.base00} !important; */
+    }
+    #input:focus {
+      /*outline: 1px solid ${config.modules.theme.colors.base0A} !important; */
+    }
+    /* Sit tabs on the bottom edge of the tab bar. */
+    .tab-background {
+      margin-bottom: 0 !important;
+    }
+    .browser-toolbar {
+      background-color:  var(--surface_container) !important;
+    }
+    .tab-background:is([selected], [multiselected]) {
+      background-color: inherit !important;
+      border-bottom: 1px solid var(--primary) !important;
+      box-shadow: none !important;
+    }
+    #nav-bar {
+      box-shadow: none !important;
+      order: -1;
+    }
+    #navigator-toolbox {
+      border: none !important;
+      background-color: var(--surface_container) !important;
+    }
+    #urlbar{
+    }
+    #urlbar-container {
+      max-width: 500px;
+      flex: auto;
+      margin: auto;
+      margin-top: 1px;
+    }
+    
+    #urlbar[open] > .urlbar-background {
+      box-shadow: none !important;
+    }
+    toolbarspring {
+      max-width: none !important;
+    }
+
+    /* Hide buttons and spacer */
+    #TabsToolbar > .titlebar-buttonbox-container, 
+    #TabsToolbar > .titlebar-spacer,
+    #alltabs-button,
+    #fxa-toolbar-menu-button,
+    #firefox-view-button,
+    .search-one-offs {
+      display: none !important;
+    }
+    :root:not([privatebrowsingmode]) :is(toolbarbutton, toolbarpaletteitem), :root[privatebrowsingmode] :is(toolbarbutton:not(#firefox-view-button), toolbarpaletteitem:not(#wrapper-firefox-view-button)) {
+    & ~ #tabbrowser-tabs[orient="horizontal"]::before {
+      display: none !important;
+    }
+  }

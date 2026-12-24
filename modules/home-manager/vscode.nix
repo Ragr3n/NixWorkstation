@@ -37,6 +37,9 @@ in
           "nix.serverPath" = "nil";
           "nix.serverSettings".nil.formatting.command = [ "nixfmt" ];
           "workbench.colorTheme" = "Matugen";
+        } // lib.optionalAttrs (osConfig.workstation.theme.fonts.monospace != null) {
+          "editor.fontFamily" = osConfig.workstation.theme.fonts.monospace.name;
+          "terminal.integrated.fontFamily" = osConfig.workstation.theme.fonts.monospace.name;
         };
       };
     };
