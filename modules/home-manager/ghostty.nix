@@ -25,6 +25,12 @@ in
     # "w" with Ctrl+Shift), which tmux tells apart.
     keybind = ctrl+shift+t=csi:116;6u
     keybind = ctrl+shift+w=csi:119;6u
+    # Fullscreen and split zoom, given to tmux's pane splits instead; plainly
+    # they'd arrive as Enter. Hyprland can still make a window fullscreen.
+    keybind = ctrl+enter=csi:13;5u
+    keybind = ctrl+shift+enter=csi:13;6u
+    # For tmux's close pane; plainly it'd arrive as Escape.
+    keybind = ctrl+escape=csi:27;5u
 
     # "?": no error before matugen has written it.
     config-file = ?colors

@@ -45,7 +45,7 @@ hl.monitor({
 ---------------------
 
 -- Set programs that you use
-local terminal    = "ghostty"
+local terminal    = "foot"
 local fileManager = "nautilus"
 --local menu        = "ignis toggle-window ignis_LAUNCHER"
 --local menu        = "dms ipc call spotlight toggle"
@@ -303,12 +303,13 @@ hl.device({
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 
 -- Example binds, see https://wiki.hypr.land/Configuring/Basics/Binds/ for more
-hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(terminal))
+-- tmux-session (modules/home-manager/tmux.nix) reattaches a detached session or starts one.
+hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(terminal .. " tmux-session"))
 local closeWindowBind = hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 -- closeWindowBind:set_enabled(false)
-hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("ghostty -e bluetui"))
-hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("ghostty -e nmtui"))
-hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("ghostty -e wiremix"))
+hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(terminal .. " bluetui"))
+hl.bind(mainMod .. " + N", hl.dsp.exec_cmd(terminal .. " nmtui"))
+hl.bind(mainMod .. " + M", hl.dsp.exec_cmd(terminal .. " wiremix"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))

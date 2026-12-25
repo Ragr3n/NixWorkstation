@@ -2,10 +2,11 @@
 # matugen template, dotfiles/matugen/templates/tmux-theme.conf, that the config
 # loads; edit the theme there and run matugen to apply it.
 #
-# Keys are Omarchy's (github.com/basecamp/omarchy, config/tmux/tmux.conf):
+# Keys are mostly Omarchy's (github.com/basecamp/omarchy, config/tmux/tmux.conf):
 #   prefix          Ctrl+Space, or Ctrl+B
-#   panes           Alt+Enter split below, Alt+Shift+Enter split right,
-#                   Alt+Escape close; Ctrl+Alt+arrows move, add Shift to resize;
+#   panes           Ctrl+Enter split right, Ctrl+Shift+Enter split below,
+#                   Ctrl+Escape close; Ctrl+Down / Ctrl+Up next / previous;
+#                   Ctrl+Alt+arrows move, add Shift to resize;
 #                   prefix h / v split, x close
 #   windows         Alt+1..9 go to, Alt+Left/Right previous/next, add Shift to
 #                   move the window; Ctrl+Shift+T or prefix c new, r rename,
@@ -14,7 +15,10 @@
 #                   P / N previous/next
 #   copy mode       vi keys: v select, y copy
 #   prefix q        reload this config, e.g. after matugen changes the colours
-{ config, osConfig, ... }:
+#
+# tmux-session, which the terminal runs (dotfiles/hypr/hyprland.lua), reattaches
+# a session no terminal shows, so closing one keeps its work, or starts a new one.
+{ config, osConfig, pkgs, ... }:
 
 let
   theme = "${config.xdg.configHome}/tmux/theme.conf";
@@ -34,7 +38,7 @@ in
     historyLimit = 50000;
     extraConfig = ''
       # Pass the theme's hex colours through as they are, not rounded to 256,
-      # and ask Ghostty for keys like Alt+Shift+Enter that it can't send plainly.
+      # and read keys with modifiers that a terminal can't send plainly.
       set -as terminal-features ",xterm-ghostty:RGB:extkeys,xterm-256color:RGB"
       set -g extended-keys on
       set -g extended-keys-format csi-u
@@ -54,9 +58,11 @@ in
       bind -T copy-mode-vi y send -X copy-selection-and-cancel
 
       # Panes
-      bind -n M-Enter split-window -v -c "#{pane_current_path}"
-      bind -n M-S-Enter split-window -h -c "#{pane_current_path}"
-      bind -n M-Escape kill-pane
+      # Not Omarchy's Alt+Enter, Alt+Shift+Enter and Alt+Escape. Ghostty sends
+      # these as CSI u codes, as plainly they'd arrive as Enter and Escape.
+      bind -n C-Enter split-window -h -c "#{pane_current_path}"
+      bind -n C-S-Enter split-window -v -c "#{pane_current_path}"
+      bind -n C-Escape kill-pane
       bind h split-window -v -c "#{pane_current_path}"
       bind v split-window -h -c "#{pane_current_path}"
       bind x kill-pane
@@ -65,6 +71,10 @@ in
       bind -n C-M-Right select-pane -R
       bind -n C-M-Up select-pane -U
       bind -n C-M-Down select-pane -D
+      # Not Omarchy's: through all panes in order, wrapping round. Ctrl+Left/Right
+      # stay with programs, for bash's word jumps.
+      bind -n C-Down select-pane -t :.+
+      bind -n C-Up select-pane -t :.-
       bind -n C-M-S-Left resize-pane -L 5
       bind -n C-M-S-Down resize-pane -D 5
       bind -n C-M-S-Up resize-pane -U 5
@@ -98,6 +108,22 @@ in
       source-file -q ${theme}
     '';
   };
+
+  home.packages = [
+    (pkgs.writeShellApplication {
+      name = "tmux-session";
+      runtimeInputs = [ config.programs.tmux.package pkgs.gawk ];
+      text = ''
+        # By id, as names may hold spaces.
+        id=$(tmux list-sessions -F "#{session_attached} #{session_id}" 2>/dev/null \
+          | awk '$1 == 0 { print $2; exit }' || true)
+        if [ -n "$id" ]; then
+          exec tmux attach-session -t "$id"
+        fi
+        exec tmux new-session
+      '';
+    })
+  ];
 
   # Written with the other colour files, outside the repo.
   workstation.matugen.templates.tmux = {

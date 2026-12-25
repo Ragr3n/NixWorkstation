@@ -31,7 +31,7 @@ PanelWindow {
 
     function launch(entry): void {
         if (entry.runInTerminal)
-            Quickshell.execDetached(["kitty"].concat(entry.command));
+            Quickshell.execDetached(["foot"].concat(entry.command));
         else
             entry.execute();
     }
