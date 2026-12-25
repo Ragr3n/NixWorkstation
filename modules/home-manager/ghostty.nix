@@ -14,6 +14,18 @@ in
     window-padding-y = 8
     window-padding-balance = true
 
+    # Ghostty takes these for its own tabs and splits. "performable:" makes it
+    # pass them on, to tmux (modules/home-manager/tmux.nix), when it has none.
+    ${lib.concatMapStrings (n: "keybind = performable:alt+${n}=goto_tab:${n}\n")
+      [ "1" "2" "3" "4" "5" "6" "7" "8" ]}keybind = performable:alt+9=last_tab
+    ${lib.concatMapStrings (d: "keybind = performable:ctrl+alt+arrow_${d}=goto_split:${d}\n")
+      [ "up" "down" "left" "right" ]}
+    # Ghostty's new and close tab, given to tmux's windows instead. Plainly sent
+    # they'd arrive as Ctrl+T and Ctrl+W, so send them as CSI u codes ("t" and
+    # "w" with Ctrl+Shift), which tmux tells apart.
+    keybind = ctrl+shift+t=csi:116;6u
+    keybind = ctrl+shift+w=csi:119;6u
+
     # "?": no error before matugen has written it.
     config-file = ?colors
   '';

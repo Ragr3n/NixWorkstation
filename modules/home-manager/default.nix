@@ -1,6 +1,6 @@
 # Loaded for every Home Manager user on every host.
 {
-  imports = [ ./hyprland.nix ./matugen.nix ./vscode.nix ./firefox.nix ./theme.nix ./starship.nix ./ghostty.nix ];
+  imports = [ ./hyprland.nix ./matugen.nix ./vscode.nix ./firefox.nix ./theme.nix ./starship.nix ./ghostty.nix ./tmux.nix ];
 
   programs.bash.enable = true;
   
