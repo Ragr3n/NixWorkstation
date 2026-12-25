@@ -21,7 +21,7 @@
       default_border pixel 2
       floating_modifier $mod
 
-      bindsym $mod+Return exec ghostty
+      bindsym $mod+Return exec foot tmux-session
       bindsym $mod+v exec virt-manager
       bindsym $mod+l exec $lock
       bindsym $mod+q kill
