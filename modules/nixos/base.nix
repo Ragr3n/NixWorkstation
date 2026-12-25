@@ -55,6 +55,10 @@ in
 
     environment.systemPackages = [ pkgs.git pkgs.vim ];
 
+    # Apply this repo's config for this host; its name is the flake attribute.
+    environment.shellAliases.n-rebuild = "sudo nixos-rebuild switch --flake "
+      + lib.escapeShellArg "${config.workstation.repoPath}#${config.networking.hostName}";
+
     nixpkgs.config.allowUnfreePredicate = pkg:
       builtins.elem (lib.getName pkg) config.workstation.unfreePackages;
     programs.nix-ld.enable = true;
