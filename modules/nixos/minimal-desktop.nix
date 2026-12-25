@@ -48,5 +48,8 @@
       alsa.enable = true;
       pulse.enable = true;
     };
+    home-manager.users.${config.workstation.user}.workstation = {
+      matugen.enable = true;
+    };
   };
 }
