@@ -72,5 +72,19 @@
     {
       nixosConfigurations = lib.mapAttrs mkHost
         (lib.filterAttrs (_: type: type == "directory") (builtins.readDir ./hosts));
+
+      # `nix run .#new-module -- <name>`: makes a module; see scripts/new-module.py.
+      apps.x86_64-linux.new-module =
+        let
+          pkgs = inputs.nixpkgs.legacyPackages.x86_64-linux;
+          script = pkgs.writers.writePython3Bin "new-module" {
+            flakeIgnore = [ "E501" ]; # long lines
+          } (builtins.readFile ./scripts/new-module.py);
+        in
+        {
+          type = "app";
+          program = lib.getExe script;
+          meta.description = "Make a new module with its workstation.<name>.enable option";
+        };
     };
 }

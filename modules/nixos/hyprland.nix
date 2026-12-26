@@ -21,9 +21,17 @@
       pulse.enable = true;
     };
 
-    home-manager.users.${config.workstation.user}.workstation = {
-      hyprland.enable = true;
-      matugen.enable = true;
+    # Super+Return runs `foot tmux-session` (dotfiles/hypr/hyprland.lua).
+    workstation = {
+      foot.enable = lib.mkDefault true;
+      tmux.enable = lib.mkDefault true;
     };
+
+    home-manager.sharedModules = [ {
+      workstation = {
+        hyprland.enable = lib.mkDefault true;
+        matugen.enable = lib.mkDefault true;
+      };
+    } ];
   };
 }

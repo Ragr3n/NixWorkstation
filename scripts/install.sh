@@ -23,7 +23,9 @@ export NIX_CONFIG="extra-experimental-features = nix-command flakes"
 step "Evaluating $host"
 config() { nix eval --raw "$flake#nixosConfigurations.$host.config.$1"; }
 disk=$(config disko.devices.disk.main.device)
-user=$(config workstation.user)
+owner=$(config workstation.repoOwner)
+users=$(nix eval --raw "$flake#nixosConfigurations.$host.config.workstation.users" \
+  --apply 'u: builtins.concatStringsSep " " (builtins.attrNames u)')
 repo_path=$(config workstation.repoPath)
 # Catches configuration errors before the disk is touched.
 config system.build.toplevel.drvPath > /dev/null
@@ -45,11 +47,13 @@ step "Installing NixOS"
 nixos-install --flake "$flake#$host" --no-root-passwd
 
 step "Copying this repo to $repo_path"
-nixos-enter --root /mnt -c "install -d -o '$user' -g users '$(dirname "$repo_path")' '$repo_path'"
+nixos-enter --root /mnt -c "install -d -o '$owner' -g users '$(dirname "$repo_path")' '$repo_path'"
 cp -r "$repo/." "/mnt$repo_path/"
-nixos-enter --root /mnt -c "chown -R '$user':users '$repo_path'"
+nixos-enter --root /mnt -c "chown -R '$owner':users '$repo_path'"
 
-step "Login password for $user"
-until nixos-enter --root /mnt -c "passwd '$user'"; do echo "Try again."; done
+for user in $users; do
+  step "Login password for $user"
+  until nixos-enter --root /mnt -c "passwd '$user'"; do echo "Try again."; done
+done
 
 step "Done. Remove the installer media and run: reboot"

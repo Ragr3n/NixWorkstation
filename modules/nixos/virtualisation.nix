@@ -41,7 +41,10 @@ in
 
     programs.virt-manager.enable = true;
     environment.systemPackages = [ vm pkgs.virt-viewer ];
-    users.users.${config.workstation.user}.extraGroups = [ "libvirtd" ];
+    # Admins manage VMs.
+    users.users = lib.mapAttrs (_: user: {
+      extraGroups = lib.optionals user.admin [ "libvirtd" ];
+    }) config.workstation.users;
 
     # Copy-on-write makes VM disks slow on btrfs. New files inherit +C.
     systemd.tmpfiles.rules = [

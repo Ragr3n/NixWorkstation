@@ -1,5 +1,5 @@
 # System side of VS Code: allows its unfree packages and enables
-# modules/home-manager/vscode.nix for the user.
+# modules/home-manager/vscode.nix for every user.
 { config, lib, ... }:
 
 {
@@ -14,6 +14,6 @@
       "vscode-extension-ms-vscode-remote-remote-ssh"
     ];
 
-    home-manager.users.${config.workstation.user}.workstation.vscode.enable = true;
+    home-manager.sharedModules = [ { workstation.vscode.enable = lib.mkDefault true; } ];
   };
 }

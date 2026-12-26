@@ -12,15 +12,28 @@ Windows VM.
 flake.nix               inputs and channels; turns every folder in hosts/ into a host
 hosts/<name>/           one machine; the folder name is its hostname
   host.nix                channel: "stable" or "unstable"
-  default.nix             hardware, user and enabled modules
+  default.nix             hardware, users and enabled modules
   disko.nix               disk layout
-modules/nixos/          system modules, enabled with workstation.<name>.enable
-modules/home-manager/   user modules, loaded on every host
+modules/nixos/          system modules, enabled with workstation.<name>.enable; all imported
+modules/home-manager/   user modules, turned on by their modules/nixos side; all imported
 dotfiles/               linked into ~/.config on the VM; edits apply without a rebuild
 scripts/install.sh      installs a host from the NixOS ISO
+scripts/new-module.py   makes a module; run with nix run .#new-module -- <name>
 ```
 
 To add a host, create a folder in `hosts/` with those three files. `flake.nix` doesn't change.
+
+To add a module, run `nix run .#new-module -- <name>`, with `--home-manager` for user programs and dotfiles and
+`--host <name>` to enable it on a host. It writes the files, adds them to git and checks that every host still
+evaluates; then fill in the `config` block. Every `.nix` file in `modules/nixos/` and `modules/home-manager/` is
+imported, so nothing else needs editing.
+
+To add a user, add `workstation.users.<name> = { };` to the host, with `admin = true` for sudo and
+`git = { name = "..."; email = "..."; }` for their commits, then set their password with `sudo passwd <name>`. Every
+user gets the user side of each module the host enables; to leave one out for someone, set it to `false` in
+`home-manager.users.<name>`, for example `home-manager.users.alice.workstation.tmux.enable = false;`. With more than
+one user, set `workstation.repoOwner` to the one whose home holds the repo. Their dotfiles link into it, so edits
+apply without a rebuild; the others get a copy in `~/.local/share/workstation/dotfiles`, refreshed by each rebuild.
 
 The commands use `path:` so that Nix also sees files that git doesn't track yet.
 

@@ -1,24 +1,47 @@
-# What every host needs: user, locale, network, Nix.
+# What every host needs: users, locale, network, Nix.
 { config, lib, pkgs, ... }:
 
 let
-  inherit (config.workstation) user;
+  cfg = config.workstation;
+  names = builtins.attrNames cfg.users;
 in
 {
   options.workstation = {
-    user = lib.mkOption {
-      type = lib.types.str;
-      example = "alice";
-      description = "Login name of the main user. Every host sets it in hosts/<name>/default.nix.";
+    # Other modules add per-user settings here too, such as git.nix.
+    users = lib.mkOption {
+      type = lib.types.attrsOf (lib.types.submodule {
+        options = {
+          admin = lib.mkEnableOption "sudo, and other groups that control the machine";
+        };
+      });
+      example = lib.literalExpression "{ alice.admin = true; bob = { }; }";
+      description = ''
+        Login accounts, by name. Each gets Home Manager, with the user side of
+        every module the host enables. Every host sets them in
+        hosts/<name>/default.nix.
+      '';
+    };
+
+    repoOwner = lib.mkOption {
+      type = lib.types.enum names;
+      default =
+        if builtins.length names == 1 then builtins.head names
+        else throw "workstation.repoOwner: with more than one user, set which one has the repo";
+      defaultText = "the only user";
+      description = ''
+        The user whose home holds the repo (repoPath). Their dotfiles link into it,
+        so edits apply without a rebuild; other users get a copy, refreshed by
+        each rebuild (modules/home-manager/dotfiles.nix).
+      '';
     };
 
     repoPath = lib.mkOption {
       type = lib.types.str;
-      default = "${config.users.users.${user}.home}/Code/NixWorkstation2";
-      defaultText = "<home of workstation.user>/Code/NixWorkstation2";
+      default = "${config.users.users.${cfg.repoOwner}.home}/Code/NixWorkstation2";
+      defaultText = "<home of workstation.repoOwner>/Code/NixWorkstation2";
       description = ''
         Where this repo is checked out on the machine. install.sh copies it here,
-        and Home Manager links dotfiles/ from here.
+        and Home Manager links the repo owner's dotfiles/ from here.
       '';
     };
 
@@ -39,12 +62,15 @@ in
     i18n.extraLocaleSettings.LC_TIME = "sv_SE.UTF-8";
     console.keyMap = "sv-latin1";
 
-    # install.sh sets the password; change it later with `passwd`.
-    users.users.${user} = {
-      isNormalUser = true;
-      extraGroups = [ "wheel" "networkmanager" ];
-    };
-    users.users.root.hashedPassword = "!"; # no root login, use sudo
+    # install.sh sets the passwords; change them later with `passwd`. Admins get
+    # sudo and the networkmanager group.
+    users.users = lib.mkMerge [
+      (lib.mapAttrs (_: user: {
+        isNormalUser = true;
+        extraGroups = lib.optionals user.admin [ "wheel" "networkmanager" ];
+      }) cfg.users)
+      { root.hashedPassword = "!"; } # no root login, use sudo
+    ];
     security.sudo.execWheelOnly = true;
 
     # Connect to Wi-Fi with `nmtui`. The firewall is on by default with no open
@@ -53,7 +79,7 @@ in
 
     hardware.enableRedistributableFirmware = true;
 
-    environment.systemPackages = [ pkgs.git pkgs.vim ];
+    environment.systemPackages = [ pkgs.git ];
 
     # Apply this repo's config for this host; its name is the flake attribute.
     environment.shellAliases.n-rebuild = "sudo nixos-rebuild switch --flake "
@@ -69,6 +95,8 @@ in
       options = "--delete-older-than 14d";
     };
 
-    home-manager.users.${user}.home.stateVersion = config.system.stateVersion;
+    home-manager.users = lib.genAttrs names (_: {
+      home.stateVersion = config.system.stateVersion;
+    });
   };
 }

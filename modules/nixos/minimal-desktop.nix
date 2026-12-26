@@ -48,8 +48,13 @@
       alsa.enable = true;
       pulse.enable = true;
     };
-    home-manager.users.${config.workstation.user}.workstation = {
-      matugen.enable = true;
+
+    # Super+Return runs `foot tmux-session`.
+    workstation = {
+      foot.enable = lib.mkDefault true;
+      tmux.enable = lib.mkDefault true;
     };
+
+    home-manager.sharedModules = [ { workstation.matugen.enable = lib.mkDefault true; } ];
   };
 }

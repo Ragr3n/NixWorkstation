@@ -1,16 +1,12 @@
-# base.nix always applies. The others do nothing until a host sets
-# workstation.<name>.enable = true.
+# Imports every other .nix file in this folder, so a new module only needs its
+# file (scripts/new-module.py makes one). base.nix always applies. The others
+# do nothing until a host sets workstation.<name>.enable = true, or another
+# module turns them on (see the mkDefault lines in hyprland.nix and
+# minimal-desktop.nix).
+let
+  files = builtins.attrNames (builtins.readDir ./.);
+  modules = builtins.filter (f: f != "default.nix" && builtins.match ".*\\.nix" f != null) files;
+in
 {
-  imports = [
-    ./base.nix
-    ./secure-boot.nix
-    ./hardening.nix
-    ./virtualisation.nix
-    ./minimal-desktop.nix
-    ./hyprland.nix
-    ./vscode.nix
-    ./firefox.nix
-    ./theme.nix
-    ./git.nix
-  ];
+  imports = map (f: ./. + "/${f}") modules;
 }

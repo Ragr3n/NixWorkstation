@@ -3,10 +3,10 @@
 # a rebuild. Firefox installs the extensions from addons.mozilla.org on first
 # start and keeps them up to date; enterprise policy stops them from being
 # removed or disabled.
-{ config, lib, osConfig, ... }:
+{ config, lib, ... }:
 
 let
-  dir = "${osConfig.workstation.repoPath}/dotfiles/firefox";
+  dir = "${config.workstation.dotfiles}/firefox";
   profile = "${config.programs.firefox.configPath}/default";
 
   # Installs an extension from addons.mozilla.org by its slug in the add-on's URL.
@@ -48,7 +48,7 @@ in
 
     # Git-ignored; userChrome.css imports it.
     workstation.matugen.templates.firefox = {
-      input = "${osConfig.workstation.repoPath}/dotfiles/matugen/templates/firefox-colors.css";
+      input = "${config.workstation.dotfiles}/matugen/templates/firefox-colors.css";
       output = "${dir}/colors.css";
     };
   };

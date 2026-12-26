@@ -10,6 +10,7 @@ let
     version = "1.0.2";
     sha256 = "sha256-fy3+e8MT5hh619pNyBPdMIZGnBpl70TOtO0YSnnay/Y=";
   };
+  theme = osConfig.workstation.theme;
   themeDir = "${config.home.homeDirectory}/.vscode/extensions/haikalllp.matugen-theme-${matugenTheme.version}";
 in
 {
@@ -43,15 +44,15 @@ in
           "nix.serverPath" = "nil";
           "nix.serverSettings".nil.formatting.command = [ "nixfmt" ];
           "workbench.colorTheme" = "Matugen";
-        } // lib.optionalAttrs (osConfig.workstation.theme.fonts.monospace != null) {
-          "editor.fontFamily" = osConfig.workstation.theme.fonts.monospace.name;
-          "terminal.integrated.fontFamily" = osConfig.workstation.theme.fonts.monospace.name;
+        } // lib.optionalAttrs (theme.enable && theme.fonts.monospace != null) {
+          "editor.fontFamily" = theme.fonts.monospace.name;
+          "terminal.integrated.fontFamily" = theme.fonts.monospace.name;
         };
       };
     };
 
     workstation.matugen.templates.vscode = {
-      input = "${osConfig.workstation.repoPath}/dotfiles/matugen/templates/vscode-colors";
+      input = "${config.workstation.dotfiles}/matugen/templates/vscode-colors";
       output = "${config.xdg.cacheHome}/matugen/vscode-colors";
     };
 

@@ -1,5 +1,5 @@
-# System side of Firefox: enables modules/home-manager/firefox.nix for the user,
-# which installs and configures it.
+# System side of Firefox: enables modules/home-manager/firefox.nix for every
+# user, which installs and configures it.
 { config, lib, ... }:
 
 {
@@ -8,6 +8,6 @@
   };
 
   config = lib.mkIf config.workstation.firefox.enable {
-    home-manager.users.${config.workstation.user}.workstation.firefox.enable = true;
+    home-manager.sharedModules = [ { workstation.firefox.enable = lib.mkDefault true; } ];
   };
 }

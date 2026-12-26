@@ -7,13 +7,16 @@
     ./disko.nix
   ];
 
-  workstation.user = "robin";
-
   workstation = {
+    users.robin.admin = true;
+
     secure-boot.enable = true;
     hardening.enable = true;
     virtualisation.enable = true;
     minimal-desktop.enable = true;
+    theme.enable = true;
+    ghostty.enable = true;
+    starship.enable = true;
   };
 
   nixpkgs.hostPlatform = "x86_64-linux";

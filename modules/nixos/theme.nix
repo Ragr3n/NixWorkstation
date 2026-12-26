@@ -1,8 +1,8 @@
 # Fonts and icon pack for the whole desktop, changed per host in
 # hosts/<name>/default.nix. Fonts go into fontconfig's defaults, which Firefox,
 # Quickshell and most apps follow; modules/home-manager/theme.nix applies them
-# and the icons to GTK and Quickshell, and vscode.nix and ghostty.nix to VS Code
-# and Ghostty.
+# and the icons to GTK and Quickshell, and vscode.nix, ghostty.nix and foot.nix
+# to VS Code, Ghostty and foot. Off, apps keep their own fonts and icons.
 # Each defaults to what this repo uses; set one to null to leave the apps'
 # own default.
 { config, lib, pkgs, ... }:
@@ -28,6 +28,8 @@ in
 {
   options.workstation = {
     theme = {
+      enable = lib.mkEnableOption "the fonts and icon pack";
+
       fonts = {
         sansSerif = lib.mkOption {
           type = lib.types.nullOr (named "font" "Noto Sans");
@@ -66,7 +68,9 @@ in
     };
   };
 
-  config = lib.mkMerge [
+  config = lib.mkIf cfg.enable (lib.mkMerge [
+    # A user can opt out: home-manager.users.<name>.workstation.theme.enable = false.
+    { home-manager.sharedModules = [ { workstation.theme.enable = lib.mkDefault true; } ]; }
     (lib.mkIf (cfg.fonts.sansSerif != null) {
       fonts.packages = [ cfg.fonts.sansSerif.package ];
       fonts.fontconfig.defaultFonts.sansSerif = [ cfg.fonts.sansSerif.name ];
@@ -75,5 +79,5 @@ in
       fonts.packages = [ cfg.fonts.monospace.package ];
       fonts.fontconfig.defaultFonts.monospace = [ cfg.fonts.monospace.name ];
     })
-  ];
+  ]);
 }

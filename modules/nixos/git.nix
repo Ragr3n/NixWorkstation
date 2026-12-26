@@ -1,33 +1,37 @@
-# Git for the main user, with the name and email commits are made under. Each
-# host sets them in hosts/<name>/default.nix; nothing is configured until both
-# are set.
+# Git for every user, with the name and email each user's commits are made
+# under, set per user in hosts/<name>/default.nix:
+#   workstation.users.alice.git = { name = "Alice"; email = "alice@example.com"; };
 { config, lib, ... }:
 
-let
-  cfg = config.workstation.git;
-in
 {
   options.workstation = {
-    git = {
-      name = lib.mkOption {
-        type = lib.types.nullOr lib.types.str;
-        default = null;
-        example = "Alice Example";
-        description = "Name on the user's commits.";
-      };
-      email = lib.mkOption {
-        type = lib.types.nullOr lib.types.str;
-        default = null;
-        example = "alice@example.com";
-        description = "Email on the user's commits.";
-      };
+    git.enable = lib.mkEnableOption "Git for every user";
+
+    users = lib.mkOption {
+      type = lib.types.attrsOf (lib.types.submodule {
+        options.git = {
+          name = lib.mkOption {
+            type = lib.types.nullOr lib.types.str;
+            default = null;
+            example = "Alice Example";
+            description = "Name on the user's commits.";
+          };
+          email = lib.mkOption {
+            type = lib.types.nullOr lib.types.str;
+            default = null;
+            example = "alice@example.com";
+            description = "Email on the user's commits.";
+          };
+        };
+      });
     };
   };
 
-  config = lib.mkIf (cfg.name != null && cfg.email != null) {
-    home-manager.users.${config.workstation.user}.programs.git = {
-      enable = true;
-      settings.user = { inherit (cfg) name email; };
-    };
+  config = lib.mkIf config.workstation.git.enable {
+    # A user can opt out: home-manager.users.<name>.programs.git.enable = false.
+    home-manager.sharedModules = [ { programs.git.enable = lib.mkDefault true; } ];
+    home-manager.users = lib.mapAttrs (_: user: {
+      programs.git.settings.user = lib.filterAttrs (_: v: v != null) user.git;
+    }) config.workstation.users;
   };
 }

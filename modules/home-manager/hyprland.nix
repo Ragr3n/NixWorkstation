@@ -1,8 +1,10 @@
-# Links dotfiles/ into ~/.config, so edits there apply without a rebuild.
-{ config, lib, osConfig, pkgs, ... }:
+# Links this user's dotfiles (workstation.dotfiles, see dotfiles.nix) into
+# ~/.config. For the repo owner they're the checkout, so edits apply without a
+# rebuild.
+{ config, lib, pkgs, ... }:
 
 let
-  link = dir: config.lib.file.mkOutOfStoreSymlink "${osConfig.workstation.repoPath}/dotfiles/${dir}";
+  link = dir: config.lib.file.mkOutOfStoreSymlink "${config.workstation.dotfiles}/${dir}";
 in
 {
   options.workstation = {
@@ -10,7 +12,7 @@ in
   };
 
   config = lib.mkIf config.workstation.hyprland.enable {
-    home.packages = [ pkgs.ghostty pkgs.quickshell pkgs.hyprshot ];
+    home.packages = [ pkgs.quickshell pkgs.hyprshot ];
 
     xdg.configFile = {
       hypr.source = link "hypr";
@@ -39,7 +41,7 @@ in
 
     # Recolours Adwaita and libadwaita through each GTK version's user gtk.css.
     workstation.matugen.templates = lib.genAttrs [ "gtk3" "gtk4" ] (gtk: {
-      input = "${osConfig.workstation.repoPath}/dotfiles/matugen/templates/gtk-colors.css";
+      input = "${config.workstation.dotfiles}/matugen/templates/gtk-colors.css";
       output = "${config.xdg.configHome}/gtk-${lib.removePrefix "gtk" gtk}.0/gtk.css";
     });
   };

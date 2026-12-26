@@ -7,17 +7,23 @@
     ./disko.nix
   ];
 
-  workstation.user = "robin";
-
   workstation = {
+    users.robin = {
+      admin = true;
+      git = {
+        name = "Ragr3n";
+        email = "robin@ragren.com";
+      };
+    };
+
     hyprland.enable = true;
     vscode.enable = true;
     firefox.enable = true;
+    theme.enable = true;
+    ghostty.enable = true;
+    starship.enable = true;
 
-    git = {
-      name = "Ragr3n";
-      email = "robin@ragren.com";
-    };
+    git.enable = true;
   };
 
   nixpkgs.hostPlatform = "x86_64-linux";

@@ -1,11 +1,11 @@
 # Generates colour files from templates in dotfiles/matugen/templates. Other
 # modules add their own with workstation.matugen.templates. Change colours with
 # `matugen json <scheme>` or `matugen image <wallpaper>`.
-{ config, lib, osConfig, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 let
   cfg = config.workstation.matugen;
-  dir = "${osConfig.workstation.repoPath}/dotfiles";
+  dir = config.workstation.dotfiles;
   outputs = lib.mapAttrsToList (_: t: t.output) cfg.templates;
 in
 {
