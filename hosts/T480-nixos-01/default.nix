@@ -24,6 +24,7 @@
     starship.enable = true;
 
     git.enable = true;
+    secrets.enable = true;
   };
 
   nixpkgs.hostPlatform = "x86_64-linux";

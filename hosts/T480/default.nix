@@ -14,6 +14,7 @@
     hardening.enable = true;
     virtualisation.enable = true;
     minimal-desktop.enable = true;
+    secrets.enable = true;
     theme.enable = true;
     ghostty.enable = true;
     starship.enable = true;

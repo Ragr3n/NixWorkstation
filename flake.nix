@@ -24,6 +24,11 @@
       url = "github:nix-community/lanzaboote/v1.2.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Secrets, decrypted at boot; see modules/nixos/secrets.nix.
+    sops-nix = {
+      url = "github:Mic92/sops-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = inputs:
@@ -53,6 +58,7 @@
           modules = [
             inputs.disko.nixosModules.disko
             inputs.lanzaboote.nixosModules.lanzaboote
+            inputs.sops-nix.nixosModules.sops
             home-manager.nixosModules.home-manager
             ./modules/nixos
             ./hosts/${name}
@@ -73,18 +79,28 @@
       nixosConfigurations = lib.mapAttrs mkHost
         (lib.filterAttrs (_: type: type == "directory") (builtins.readDir ./hosts));
 
-      # `nix run .#new-module -- <name>`: makes a module; see scripts/new-module.py.
-      apps.x86_64-linux.new-module =
+      # Helper scripts, run with `nix run .#<name>`. See the scripts for details.
+      apps.x86_64-linux =
         let
           pkgs = inputs.nixpkgs.legacyPackages.x86_64-linux;
-          script = pkgs.writers.writePython3Bin "new-module" {
-            flakeIgnore = [ "E501" ]; # long lines
-          } (builtins.readFile ./scripts/new-module.py);
+          app = description: script: {
+            type = "app";
+            program = lib.getExe script;
+            meta = { inherit description; };
+          };
         in
         {
-          type = "app";
-          program = lib.getExe script;
-          meta.description = "Make a new module with its workstation.<name>.enable option";
+          new-module = app "Make a new module with its workstation.<name>.enable option"
+            (pkgs.writers.writePython3Bin "new-module" {
+              flakeIgnore = [ "E501" ]; # long lines
+            } (builtins.readFile ./scripts/new-module.py));
+
+          secrets = app "Edit a host's secrets, keeping the post-quantum keys in step"
+            (pkgs.writeShellApplication {
+              name = "secrets";
+              runtimeInputs = [ pkgs.git pkgs.jq pkgs.sops ];
+              text = builtins.readFile ./scripts/secrets.sh;
+            });
         };
     };
 }

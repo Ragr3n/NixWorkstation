@@ -159,3 +159,41 @@ sudo nixos-rebuild switch --flake path:.
 
 The VMs themselves aren't described in this repo. Back up `/var/lib/libvirt` if you want to keep them, and run
 `virsh dumpxml <name>` to save a VM's settings.
+
+## Secrets
+
+Secrets are kept in `secrets/<host>.json`, encrypted with [sops](https://github.com/getsops/sops), and decrypted at boot
+into `/run/secrets/<name>` by [sops-nix](https://github.com/Mic92/sops-nix). Only post-quantum keys can open them: age's
+hybrid ML-KEM-768 + X25519 keys (`age1pq1…`), safe as long as either holds. Every rebuild refuses a secrets file that a
+classical key, PGP or a cloud key service could open (`modules/nixos/secrets.nix`).
+
+Once, make your own key, and back up `keys.txt` somewhere safe, such as your password manager. Without it you can't
+edit secrets; the hosts can still read them.
+
+```sh
+mkdir -p ~/.config/sops/age
+age-keygen -o ~/.config/sops/age/keys.txt
+age-keygen -y ~/.config/sops/age/keys.txt > secrets/keys/$USER.pub
+```
+
+On a host with `workstation.secrets.enable = true`:
+
+```sh
+n-rebuild                  # the first time only: makes the host's key
+nix run .#secrets          # opens this host's secrets in $EDITOR
+n-rebuild                  # each string in the file appears in /run/secrets/<name>
+```
+
+`nix run .#secrets` first saves the host's public key to `hosts/<host>/age.pub`, writes `.sops.yaml`, and re-encrypts
+the files for every host's and person's key, then stages them in git. `nix run .#secrets -- <host>` edits another
+host's file; `nix run .#secrets -- sync` only does the keys, e.g. after adding or removing someone's `.pub`. A host's
+key can only be saved on that host, so run it there once.
+
+Secrets are readable by root. For another owner, or a path a program expects, set it in the host:
+
+```nix
+sops.secrets.wifi-password.owner = "alice";
+```
+
+Nested objects become `a/b`. Only strings work: sops-nix can't hand out numbers, booleans or lists, and the rebuild warns
+about any it skips.
