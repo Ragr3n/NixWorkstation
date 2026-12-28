@@ -197,3 +197,17 @@ sops.secrets.wifi-password.owner = "alice";
 
 Nested objects become `a/b`. Only strings work: sops-nix can't hand out numbers, booleans or lists, and the rebuild warns
 about any it skips.
+
+### Checking commits for secrets
+
+With `workstation.commit-checks.enable = true`, each rebuild points this checkout at a pre-commit hook
+(`git config core.hooksPath`), and git refuses any commit that holds something sensitive in the clear:
+
+- what [gitleaks](https://github.com/gitleaks/gitleaks) finds: tokens, passwords, API keys, SSH and other private keys
+- age private keys, post-quantum ones included (gitleaks misses those)
+- a value in `secrets/*.json` that sops didn't encrypt, a recipient that isn't post-quantum, or a PGP or cloud key
+- anything in `secrets/` other than `<host>.json` and `keys/<name>.pub`, and public keys that aren't post-quantum
+
+It checks what is staged, not the working tree. `nix flake check` runs the same checks on every file git tracks.
+`git commit --no-verify` skips the hook. If gitleaks flags something that isn't a secret, put `gitleaks:allow` in a
+comment on that line, or its fingerprint (printed with the finding) in `.gitleaksignore`.

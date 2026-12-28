@@ -25,6 +25,7 @@
 
     git.enable = true;
     secrets.enable = true;
+    commit-checks.enable = true;
   };
 
   nixpkgs.hostPlatform = "x86_64-linux";

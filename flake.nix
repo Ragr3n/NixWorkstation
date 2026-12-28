@@ -34,6 +34,7 @@
   outputs = inputs:
     let
       inherit (inputs.nixpkgs) lib;
+      pkgs = inputs.nixpkgs.legacyPackages.x86_64-linux;
 
       # Each channel's nixpkgs and its matching Home Manager.
       channels = {
@@ -79,10 +80,16 @@
       nixosConfigurations = lib.mapAttrs mkHost
         (lib.filterAttrs (_: type: type == "directory") (builtins.readDir ./hosts));
 
+      # `nix flake check`: no secrets, keys or other sensitive data in the clear
+      # in what git tracks; the same checks as the pre-commit hook.
+      checks.x86_64-linux.secrets = pkgs.runCommand "check-secrets" { } ''
+        ${lib.getExe (pkgs.callPackage ./scripts/check-secrets.nix { })} ${inputs.self}
+        touch $out
+      '';
+
       # Helper scripts, run with `nix run .#<name>`. See the scripts for details.
       apps.x86_64-linux =
         let
-          pkgs = inputs.nixpkgs.legacyPackages.x86_64-linux;
           app = description: script: {
             type = "app";
             program = lib.getExe script;
