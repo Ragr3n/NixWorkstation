@@ -1,12 +1,13 @@
 # NixWorkstation2
 
 A minimal NixOS laptop (`T480`) with disk encryption and Secure Boot. It hosts a NixOS VM (`T480-nixos-01`) and a
-Windows VM.
+Windows VM. VMs on a separate Proxmox VE cluster, such as `pve-nixos-01`, are made from the same repo.
 
 | Host | Channel | Runs |
 |---|---|---|
 | `T480` | NixOS 26.11 (stable) | libvirt, virt-manager, sway |
 | `T480-nixos-01` | unstable | Hyprland, Quickshell |
+| `pve-nixos-01` | NixOS 26.11 (stable) | headless server, a VM on the Proxmox cluster |
 
 ```
 flake.nix               inputs and channels; turns every folder in hosts/ into a host
@@ -160,6 +161,69 @@ sudo nixos-rebuild switch --flake path:.
 The VMs themselves aren't described in this repo. Back up `/var/lib/libvirt` if you want to keep them, and run
 `virsh dumpxml <name>` to save a VM's settings.
 
+## VMs on the Proxmox cluster
+
+A host with `workstation.proxmox-guest.enable = true` is a VM on the Proxmox VE cluster, made by
+[nixmoxer](https://github.com/SaumonNet/proxmox-nixos) from its config:
+
+```sh
+nix run .#nixmoxer -- pve-nixos-01                 # make the VM; it installs itself and reboots
+nix run .#deploy -- pve-nixos-01                   # later: build here, switch the VM over SSH
+nix run .#deploy -- pve-nixos-01 robin@10.0.0.5    # the same, when its name doesn't resolve
+```
+
+nixmoxer builds an installer ISO from the host's config, uploads it to the node's `local` storage, and creates the VM
+through the Proxmox API with the settings in `virtualisation.proxmox` (cores, memory, node) and
+`workstation.proxmox-guest` (storage, disk size, bridge, VLAN). The VM boots the ISO, which wipes the disk with the
+host's `disko.nix`, installs and reboots into the system. Those settings only apply when the VM is made; change the VM
+in Proxmox afterwards. nixmoxer picks the next free VM ID unless `virtualisation.proxmox.vmid` is set, and asks before
+replacing a VM with the same ID or name.
+
+It reads each cluster's Proxmox API settings from the `proxmox` section of `secrets/people.json`, which only the
+people in `secrets/keys/` can open and no host decrypts. It decrypts the cluster's settings with your age key and passes
+them to nixmoxer as `PROXMOX_<KEY>` variables, so they're never written out in the clear. Use an API token rather than
+the root password, e.g. made on each cluster with:
+
+```sh
+pveum role add NixMoxer -privs "VM.Allocate VM.Audit VM.Config.CDROM VM.Config.CPU VM.Config.Disk VM.Config.HWType VM.Config.Memory VM.Config.Network VM.Config.Options VM.PowerMgmt Datastore.AllocateSpace Datastore.AllocateTemplate Datastore.Audit Sys.Audit SDN.Use"
+pveum user add nixmoxer@pve
+pveum aclmod / -user nixmoxer@pve -role NixMoxer
+pveum user token add nixmoxer@pve deploy --privsep 0   # prints the token's value once
+```
+
+Then run `nix run .#secrets -- people` and add one entry per cluster, under a name of your choosing:
+
+```json
+{
+  "proxmox": {
+    "home": {
+      "host": "pve.home.lan:8006",
+      "user": "nixmoxer@pve",
+      "token_name": "deploy",
+      "token_value": "<the value pveum printed>",
+      "verify_ssl": "1"
+    },
+    "lab": { "host": "pve1.lab.lan:8006", "user": "nixmoxer@pve", "token_name": "deploy", "token_value": "…", "verify_ssl": "0" }
+  }
+}
+```
+
+Each value is a string; `verify_ssl` is `"0"` for Proxmox's self-signed certificate. The cluster names aren't
+encrypted, only the settings. A host picks its cluster with `workstation.proxmox-guest.cluster = "home";`;
+`nix run .#nixmoxer -- --cluster lab <host>` overrides it, and with only one cluster in the file that one is used.
+Without a `proxmox` section, nixmoxer falls back to `~/.config/nixmoxer.conf` (kept out of git).
+
+The VM's users log in over SSH with the keys in `workstation.users.<name>.sshKeys`, and have no password, so sudo
+doesn't ask for one on that host. To give one a console login too, run `sudo passwd <name>` on the VM.
+
+For secrets, the VM makes its key on first boot. Copy it into the repo, then edit its secrets here:
+
+```sh
+ssh pve-nixos-01 cat /var/lib/sops-nix/key.pub > hosts/pve-nixos-01/age.pub
+nix run .#secrets -- pve-nixos-01
+nix run .#deploy -- pve-nixos-01
+```
+
 ## Secrets
 
 Secrets are kept in `secrets/<host>.json`, encrypted with [sops](https://github.com/getsops/sops), and decrypted at boot
@@ -186,8 +250,10 @@ n-rebuild                  # each string in the file appears in /run/secrets/<na
 
 `nix run .#secrets` first saves the host's public key to `hosts/<host>/age.pub`, writes `.sops.yaml`, and re-encrypts
 the files for every host's and person's key, then stages them in git. `nix run .#secrets -- <host>` edits another
-host's file; `nix run .#secrets -- sync` only does the keys, e.g. after adding or removing someone's `.pub`. A host's
-key can only be saved on that host, so run it there once.
+host's file; `nix run .#secrets -- people` edits `secrets/people.json`, which only the people in `secrets/keys/` can
+open, for tools run from this repo; `nix run .#secrets -- sync` only does the keys, e.g. after adding or removing
+someone's `.pub`. A host's key is saved automatically only on that host: run it there once, or copy the host's
+`/var/lib/sops-nix/key.pub` to `hosts/<host>/age.pub`.
 
 Secrets are readable by root. For another owner, or a path a program expects, set it in the host:
 

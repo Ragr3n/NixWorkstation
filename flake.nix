@@ -24,6 +24,9 @@
       url = "github:nix-community/lanzaboote/v1.2.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Makes VMs on a Proxmox VE cluster: `nix run .#nixmoxer -- <host>`; see
+    # modules/nixos/proxmox-guest.nix. Not following our nixpkgs, as its README asks.
+    proxmox-nixos.url = "github:SaumonNet/proxmox-nixos";
     # Secrets, decrypted at boot; see modules/nixos/secrets.nix.
     sops-nix = {
       url = "github:Mic92/sops-nix";
@@ -107,6 +110,28 @@
               name = "secrets";
               runtimeInputs = [ pkgs.git pkgs.jq pkgs.sops ];
               text = builtins.readFile ./scripts/secrets.sh;
+            });
+
+          nixmoxer = app "Make a host's VM on its Proxmox cluster and install it"
+            (pkgs.writeShellApplication {
+              name = "nixmoxer";
+              runtimeInputs = [ pkgs.git pkgs.jq pkgs.sops
+                inputs.proxmox-nixos.packages.x86_64-linux.nixmoxer ];
+              text = builtins.readFile ./scripts/nixmoxer.sh;
+            });
+
+          deploy = app "Build a host here and switch it to the build over SSH"
+            (pkgs.writeShellApplication {
+              name = "deploy";
+              runtimeInputs = [ pkgs.git pkgs.nixos-rebuild ];
+              text = ''
+                if [ $# -lt 1 ] || [ $# -gt 2 ]; then
+                  echo "usage: nix run .#deploy -- <host> [<ssh address>]  (default address: <host>)" >&2
+                  exit 2
+                fi
+                cd "$(git rev-parse --show-toplevel)"
+                exec nixos-rebuild switch --flake ".#$1" --target-host "''${2:-$1}" --sudo
+              '';
             });
         };
     };

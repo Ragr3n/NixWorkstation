@@ -9,3 +9,6 @@ dotfiles/firefox/colors.css
 
 # Wallpapers: copied in by hand, kept out of git
 dotfiles/quickshell/wallpapers/
+
+# nixmoxer credentials for the Proxmox API; keep them in ~/.config/nixmoxer.conf
+nixmoxer.conf

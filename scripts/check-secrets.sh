@@ -6,9 +6,10 @@
 # Besides gitleaks' rules for tokens, passwords and private keys, it checks
 # what gitleaks doesn't know about:
 #   - age private keys, post-quantum ones included, in any file
-#   - secrets/<host>.json: every value is sops-encrypted (apart from keys with
-#     sops' unencrypted suffix), for post-quantum age recipients only
-#   - secrets/ holds only <host>.json files and keys/<name>.pub
+#   - secrets/<host>.json and people.json: every value is sops-encrypted
+#     (apart from keys with sops' unencrypted suffix), for post-quantum age
+#     recipients only
+#   - secrets/ holds only <host>.json, people.json and keys/<name>.pub
 #   - hosts/<name>/age.pub and secrets/keys/<name>.pub hold one
 #     post-quantum public key each
 
@@ -85,7 +86,7 @@ for f in "${files[@]}"; do
       done <<<"$problems"
       ;;
     secrets/*)
-      fail "$f" "only sops-encrypted <host>.json files belong in secrets/"
+      fail "$f" "only sops-encrypted <host>.json and people.json files belong in secrets/"
       ;;
   esac
 done

@@ -1,8 +1,13 @@
 # Edits a host's secrets, keeping the keys in step first:
 #   nix run .#secrets             this host's secrets/<host>.json
 #   nix run .#secrets -- <host>   another host's
+#   nix run .#secrets -- people   secrets/people.json, for the people only
 #   nix run .#secrets -- sync     only the keys, e.g. after adding or removing one
 # Then rebuild that host; every string in the file appears in /run/secrets.
+#
+# secrets/people.json is encrypted only for the people's keys, never a host's,
+# so no machine decrypts it at boot. It holds what tools run from this repo
+# need, such as the Proxmox clusters' API tokens (nix run .#nixmoxer).
 #
 # Keeping the keys in step means: save this host's public key, which the
 # rebuild publishes as /var/lib/sops-nix/key.pub, to hosts/<host>/age.pub;
@@ -25,7 +30,8 @@ key() {
 }
 
 target=${1:-$this}
-if [ "$target" != sync ] && [ ! -d "hosts/$target" ]; then
+[ -d hosts/people ] && fail "a host can't be called 'people': secrets/people.json is the people's own file"
+if [ "$target" != sync ] && [ "$target" != people ] && [ ! -d "hosts/$target" ]; then
   fail "no host '$target' in hosts/"
 fi
 
@@ -56,14 +62,16 @@ for f in hosts/*/age.pub; do
   rules+=("$(jq -cn --arg re "^secrets/${host}\\.json\$" --arg host "$(key "$f")" \
     '{ path_regex: $re, key_groups: [ { age: ([ $host ] + $ARGS.positional) } ] }' --args "${people[@]}")")
 done
-[ ${#rules[@]} -gt 0 ] || fail "no host keys yet; turn on workstation.secrets for a host, rebuild it, then run this there"
+# The people's own file: their keys only.
+rules+=("$(jq -cn '{ path_regex: "^secrets/people\\.json$", key_groups: [ { age: $ARGS.positional } ] }' \
+  --args "${people[@]}")")
 
 jq -n '{ creation_rules: ($ARGS.positional | map(fromjson)) }' --args "${rules[@]}" > .sops.yaml.tmp
 if cmp -s .sops.yaml.tmp .sops.yaml; then
   rm .sops.yaml.tmp
 else
   mv .sops.yaml.tmp .sops.yaml
-  echo "wrote .sops.yaml for ${#rules[@]} host(s) and ${#people[@]} person(s)"
+  echo "wrote .sops.yaml for ${#rules[@]} file rule(s) and ${#people[@]} person(s)"
 fi
 
 for f in secrets/*.json; do
@@ -80,11 +88,13 @@ done
 [ "$target" = sync ] && exit 0
 
 file=secrets/$target.json
-[ -s "hosts/$target/age.pub" ] || fail "no key for $target yet; turn on workstation.secrets for it, rebuild it, then run this there"
+[ "$target" = people ] || [ -s "hosts/$target/age.pub" ] || fail "no key for $target yet; turn on workstation.secrets for it, rebuild it, then run this there or copy its /var/lib/sops-nix/key.pub to hosts/$target/age.pub"
 # 200: closed without changes.
 sops edit "$file" || [ $? -eq 200 ]
 [ -e "$file" ] && git add "$file"
-if [ "$target" = "$this" ]; then
+if [ "$target" = people ]; then
+  echo "saved; no host decrypts it. nix run .#nixmoxer reads its \"proxmox\" section"
+elif [ "$target" = "$this" ]; then
   echo "rebuild to apply (n-rebuild); each string appears in /run/secrets/<name>"
 else
   echo "rebuild $target to apply; each string appears in /run/secrets/<name> there"
