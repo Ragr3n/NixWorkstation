@@ -1,6 +1,6 @@
 /* Styles Firefox's own interface. Linked as the profile's chrome/ folder by
    modules/firefox/home.nix; restart Firefox to apply changes.
-   colors.css defines every matugen colour as a variable, e.g. var(--primary),
+   colors.css defines every theme colour as a variable, e.g. var(--primary),
    var(--surface_container), var(--on_surface). */
 @import "colors.css";
 @import "urlbar.css";

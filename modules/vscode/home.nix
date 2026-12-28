@@ -1,4 +1,5 @@
-# VS Code with Nix and Python support, coloured by matugen.
+# VS Code with Nix and Python support, in the colour theme (modules/colors)
+# through the "Matugen" theme extension, which reads a file the theme writes.
 { config, lib, osConfig, pkgs, ... }:
 
 let
@@ -51,9 +52,10 @@ in
       };
     };
 
-    workstation.matugen.templates.vscode = {
-      input = "${config.workstation.dotfiles}/matugen/templates/vscode-colors";
-      output = "${config.xdg.cacheHome}/matugen/vscode-colors";
+    # The extension's "Matugen" theme reads this path.
+    workstation.colors.templates.vscode = {
+      template = ./colors;
+      target = "${config.xdg.cacheHome}/matugen/vscode-colors";
     };
 
     # Copied once per version; the extension keeps its generated themes there.

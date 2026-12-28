@@ -1,7 +1,7 @@
 # Links this user's dotfiles (workstation.dotfiles, see modules/dotfiles) into
 # ~/.config. For the repo owner they're the checkout, so edits apply without a
 # rebuild.
-{ config, lib, pkgs, ... }:
+{ config, lib, osConfig, pkgs, ... }:
 
 let
   link = dir: config.lib.file.mkOutOfStoreSymlink "${config.workstation.dotfiles}/${dir}";
@@ -31,18 +31,31 @@ in
       enable = true; # writes the GTK settings that carry the cursor
       colorScheme = "dark"; # GTK 3 and 4 settings, and dconf color-scheme for portals
       # GTK 3's own Adwaita draws with fixed colours; adw-gtk3 reads the
-      # libadwaita colour names the matugen gtk.css below sets, so GTK 3 apps
-      # (and Electron dialogs, such as VS Code's) take the matugen colours too.
+      # libadwaita colour names the themed gtk.css below sets, so GTK 3 apps
+      # (and Electron dialogs, such as VS Code's) take the theme's colours too.
       theme = {
         package = pkgs.adw-gtk3;
         name = "adw-gtk3-dark";
       };
     };
 
-    # Recolours Adwaita and libadwaita through each GTK version's user gtk.css.
-    workstation.matugen.templates = lib.genAttrs [ "gtk3" "gtk4" ] (gtk: {
-      input = "${config.workstation.dotfiles}/matugen/templates/gtk-colors.css";
-      output = "${config.xdg.configHome}/gtk-${lib.removePrefix "gtk" gtk}.0/gtk.css";
+    workstation.colors.templates = {
+      # Hyprland's colours, which hyprland.lua loads; it won't start without them.
+      hyprland = {
+        template = ./colors.lua;
+        target = "${config.workstation.dotfiles}/hypr/colors.lua";
+        reload = "[ -z \"\${HYPRLAND_INSTANCE_SIGNATURE:-}\" ] || ${lib.getExe' osConfig.programs.hyprland.package "hyprctl"} reload >/dev/null";
+      };
+      # Quickshell's colours and wallpaper. It reloads on its own when the file changes.
+      quickshell = {
+        template = ./Colors.qml;
+        target = "${config.workstation.dotfiles}/quickshell/common/Colors.qml";
+      };
+    } // lib.genAttrs [ "gtk3" "gtk4" ] (gtk: {
+      # Recolours Adwaita and libadwaita through each GTK version's user
+      # gtk.css. Apps opened afterwards take it.
+      template = ./gtk.css;
+      target = "${config.xdg.configHome}/gtk-${lib.removePrefix "gtk" gtk}.0/gtk.css";
     });
   };
 }

@@ -34,7 +34,7 @@
     home-manager.sharedModules = [ {
       workstation = {
         hyprland.enable = lib.mkDefault true;
-        matugen.enable = lib.mkDefault true;
+        colors.enable = lib.mkDefault true;
       };
     } ];
   };

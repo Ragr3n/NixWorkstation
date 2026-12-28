@@ -19,12 +19,14 @@ Scope {
         
         // Ensure it sits below normal windows if your compositor supports layers
         // (Depends on layer-shell exclusion/layer settings)
-        color: "transparent"
+        // The theme's background colour when there's no wallpaper.
+        color: Theme.backgroundImage ? "transparent" : Colors.background
         aboveWindows: false
         exclusionMode: ExclusionMode.Ignore
         Image {
             anchors.fill: parent
-            source: Qt.resolvedUrl(Theme.backgroundImage)
+            visible: Theme.backgroundImage !== ""
+            source: visible ? Qt.resolvedUrl(Theme.backgroundImage) : ""
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
         }

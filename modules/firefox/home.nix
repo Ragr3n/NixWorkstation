@@ -46,10 +46,10 @@ in
 
     home.file."${profile}/chrome".source = config.lib.file.mkOutOfStoreSymlink dir;
 
-    # Git-ignored; userChrome.css imports it.
-    workstation.matugen.templates.firefox = {
-      input = "${config.workstation.dotfiles}/matugen/templates/firefox-colors.css";
-      output = "${dir}/colors.css";
+    # Git-ignored; userChrome.css imports it. Firefox needs a restart to see it.
+    workstation.colors.templates.firefox = {
+      template = ./colors.css;
+      target = "${dir}/colors.css";
     };
   };
 }

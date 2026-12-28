@@ -1,7 +1,7 @@
 # foot, set up like Ghostty (modules/ghostty): the theme's monospace font
-# (modules/theme), matugen colours, padding, and keys for tmux. The
-# colours are a matugen template, dotfiles/matugen/templates/foot-colors.ini,
-# that the config loads. Enabled by default.nix.
+# (modules/theme), the colour theme (modules/colors), padding, and keys for
+# tmux. The colours are a template, colors.ini, that the config loads. Enabled
+# by default.nix.
 { config, lib, osConfig, ... }:
 
 let
@@ -24,8 +24,8 @@ in
         } // lib.optionalAttrs (font != null) {
           # Instead of size 8; Ghostty's default size.
           font = "${font.name}:size=13";
-        } // lib.optionalAttrs config.workstation.matugen.enable {
-          # Only with matugen, which writes it: foot won't start if it's missing.
+        } // lib.optionalAttrs config.workstation.colors.enable {
+          # Only with colour themes, which write it: foot won't start if it's missing.
           include = colors;
         };
 
@@ -40,10 +40,10 @@ in
       };
     };
 
-    # Written with the other colour files, outside the repo.
-    workstation.matugen.templates.foot = {
-      input = "${config.workstation.dotfiles}/matugen/templates/foot-colors.ini";
-      output = colors;
+    # foot can't reread it; windows opened afterwards take the new colours.
+    workstation.colors.templates.foot = {
+      template = ./colors.ini;
+      target = colors;
     };
   };
 }

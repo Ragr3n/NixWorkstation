@@ -162,6 +162,29 @@ sudo nixos-rebuild switch --flake path:.
 The VMs themselves aren't described in this repo. Back up `/var/lib/libvirt` if you want to keep them, and run
 `virsh dumpxml <name>` to save a VM's settings.
 
+### Colour themes
+
+On a desktop host, every themed app takes its colours and the wallpaper from one theme:
+
+```sh
+theme                  # list the themes; * marks the current one
+theme muted-orange     # apply one, and reload what can be reloaded
+theme reload           # apply the current one again, e.g. after editing a template
+```
+
+A theme is `modules/colors/themes/<name>.json`: a wallpaper file name and its colours, lowercase `#rrggbb`. The
+`colors` group uses Material colour names (`primary`, `surface`, `on_surface`...), `base16` the terminal palette, and
+`variants` tuned shades VS Code uses. To add one, copy a theme and change its colours. The wallpaper is a file in
+`dotfiles/quickshell/wallpapers/`, which git ignores; without the file, the theme applies without a wallpaper.
+
+The host's `workstation.colors.theme` is the default, and `theme <name>` keeps its choice across rebuilds. Each
+rebuild fills the templates in again, but only `theme` reloads apps. Hyprland, Quickshell, tmux, Ghostty, starship and
+sway change straight away; foot, GTK apps, Firefox and VS Code take the colours when restarted or opened.
+
+Each module keeps its template next to its code, e.g. `modules/foot/colors.ini`, and adds it with
+`workstation.colors.templates` (see `modules/colors/home.nix` for the syntax). Edits to templates and themes in this
+checkout apply with `theme reload`, without a rebuild.
+
 ## VMs on the Proxmox cluster
 
 A host with `workstation.proxmox-guest.enable = true` is a VM on the Proxmox VE cluster, made by

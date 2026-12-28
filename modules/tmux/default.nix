@@ -9,7 +9,7 @@
   imports = [ { home-manager.sharedModules = [ ./home.nix ]; } ];
 
   options.workstation = {
-    tmux.enable = lib.mkEnableOption "tmux with Omarchy's keys and a matugen theme";
+    tmux.enable = lib.mkEnableOption "tmux with Omarchy's keys and the colour theme";
   };
 
   config.home-manager.sharedModules = [

@@ -6,7 +6,7 @@ import Quickshell.Io
 
 Singleton {
     id: root
-    // Colours are in Colors.qml, which matugen generates (dotfiles/matugen).
+    // Colours are in Colors.qml, which the colour theme writes (modules/colors).
     readonly property color surface: Colors.surface
     readonly property color surfaceText: Colors.surfaceText
     readonly property color surfaceVariant: Colors.surfaceVariant
@@ -110,6 +110,7 @@ Singleton {
         }
     }
 
-    // In dotfiles/quickshell/wallpapers/, which git ignores
-    readonly property string backgroundImage: Quickshell.shellPath("wallpapers/a_car_on_a_road_with_orange_clouds_in_the_sky.jpg")
+    // The theme's wallpaper (`theme <name>`), from dotfiles/quickshell/wallpapers/,
+    // which git ignores. Empty when the theme has none or its file is missing.
+    readonly property string backgroundImage: Colors.wallpaper ?? ""
 }

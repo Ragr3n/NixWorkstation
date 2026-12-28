@@ -1,7 +1,6 @@
-# Ghostty: the theme's monospace font (modules/theme), matugen
-# colours, some padding, and keys for tmux. The colours are a matugen template,
-# dotfiles/matugen/templates/ghostty-colors, that the config loads. Enabled by
-# default.nix.
+# Ghostty: the theme's monospace font (modules/theme), the colour theme
+# (modules/colors), some padding, and keys for tmux. The colours are a
+# template, colors, that the config loads. Enabled by default.nix.
 { config, lib, osConfig, pkgs, ... }:
 
 let
@@ -41,14 +40,15 @@ in
       # For tmux's close pane; plainly it'd arrive as Escape.
       keybind = ctrl+escape=csi:27;5u
 
-      # "?": no error before matugen has written it.
+      # "?": no error before the colour theme has written it.
       config-file = ?colors
     '';
 
-    # Written with the other colour files, outside the repo.
-    workstation.matugen.templates.ghostty = {
-      input = "${config.workstation.dotfiles}/matugen/templates/ghostty-colors";
-      output = "${config.xdg.configHome}/ghostty/colors";
+    # SIGUSR2 makes Ghostty reload its config.
+    workstation.colors.templates.ghostty = {
+      template = ./colors;
+      target = "${config.xdg.configHome}/ghostty/colors";
+      reload = "${lib.getExe' pkgs.procps "pkill"} -USR2 -x ghostty || true";
     };
   };
 }

@@ -8,7 +8,7 @@
   imports = [ { home-manager.sharedModules = [ ./home.nix ]; } ];
 
   options.workstation = {
-    ghostty.enable = lib.mkEnableOption "Ghostty with the theme's font and matugen colours";
+    ghostty.enable = lib.mkEnableOption "Ghostty with the theme's font and colour theme";
   };
 
   config.home-manager.sharedModules = [

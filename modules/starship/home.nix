@@ -1,7 +1,7 @@
-# Starship prompt for bash. Its config is a matugen template,
-# dotfiles/matugen/templates/starship.toml, so the prompt takes the matugen
-# colours; edit the prompt there and run matugen to apply it. Without matugen,
-# starship uses its default prompt. Enabled by default.nix.
+# Starship prompt for bash. Its config is a template, starship.toml, so the
+# prompt takes the colour theme's colours (modules/colors); edit the prompt
+# there and run `theme reload` to apply it. Without colour themes, starship
+# uses its default prompt. Enabled by default.nix.
 { config, lib, ... }:
 
 {
@@ -12,10 +12,10 @@
   config = lib.mkIf config.workstation.starship.enable {
     programs.starship.enable = true;
 
-    # Written with the other colour files, outside the repo.
-    workstation.matugen.templates.starship = {
-      input = "${config.workstation.dotfiles}/matugen/templates/starship.toml";
-      output = "${config.xdg.configHome}/starship.toml";
+    # Read at every prompt, so it applies at once.
+    workstation.colors.templates.starship = {
+      template = ./starship.toml;
+      target = "${config.xdg.configHome}/starship.toml";
     };
   };
 }

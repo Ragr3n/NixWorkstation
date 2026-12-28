@@ -1,7 +1,6 @@
-# tmux, themed to match: matugen colours and slanted tabs. The theme is a
-# matugen template, dotfiles/matugen/templates/tmux-theme.conf, that the config
-# loads; edit the theme there and run matugen to apply it. Enabled by
-# default.nix.
+# tmux, themed to match: the colour theme (modules/colors) and slanted tabs.
+# The theme is a template, theme.conf, that the config loads; edit it there and
+# run `theme reload` to apply it. Enabled by default.nix.
 #
 # Keys are mostly Omarchy's (github.com/basecamp/omarchy, config/tmux/tmux.conf):
 #   prefix          Ctrl+Space, or Ctrl+B
@@ -15,7 +14,7 @@
 #   sessions        Alt+Up/Down previous/next; prefix C new, R rename, K close,
 #                   P / N previous/next
 #   copy mode       vi keys: v select, y copy
-#   prefix q        reload this config, e.g. after matugen changes the colours
+#   prefix q        reload this config
 #
 # tmux-session, which the terminal runs (dotfiles/hypr/hyprland.lua), reattaches
 # a session no terminal shows, so closing one keeps its work, or starts a new one.
@@ -110,7 +109,7 @@ in
         bind -n M-Up switch-client -p
         bind -n M-Down switch-client -n
 
-        # "-q": no error before matugen has written it.
+        # "-q": no error before the colour theme has written it.
         source-file -q ${theme}
       '';
     };
@@ -131,10 +130,11 @@ in
       })
     ];
 
-    # Written with the other colour files, outside the repo.
-    workstation.matugen.templates.tmux = {
-      input = "${config.workstation.dotfiles}/matugen/templates/tmux-theme.conf";
-      output = theme;
+    # Re-sourcing the config in a running server applies it.
+    workstation.colors.templates.tmux = {
+      template = ./theme.conf;
+      target = theme;
+      reload = "tmux=${lib.getExe config.programs.tmux.package}; ! \$tmux info >/dev/null 2>&1 || \$tmux source-file ${config.xdg.configHome}/tmux/tmux.conf";
     };
   };
 }
