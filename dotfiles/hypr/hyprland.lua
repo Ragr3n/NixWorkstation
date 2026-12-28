@@ -80,7 +80,7 @@ end)
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 -- The cursor theme (XCURSOR_THEME) is set by Home Manager in
--- modules/home-manager/hyprland.nix.
+-- modules/hyprland/home.nix.
 -- hl.env("GTK_THEME", "adw-gtk3-dark")
 -- hl.env("GTK_APPLICATION_PREFER_DARK_THEME", "1")
 -- hl.env("GDK_SCALE", "1")
@@ -303,7 +303,7 @@ hl.device({
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 
 -- Example binds, see https://wiki.hypr.land/Configuring/Basics/Binds/ for more
--- tmux-session (modules/home-manager/tmux.nix) reattaches a detached session or starts one.
+-- tmux-session (modules/tmux/home.nix) reattaches a detached session or starts one.
 hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(terminal .. " tmux-session"))
 local closeWindowBind = hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 -- closeWindowBind:set_enabled(false)

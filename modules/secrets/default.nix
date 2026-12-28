@@ -94,7 +94,7 @@ in
     assertions = [
       {
         assertion = lib.versionAtLeast pkgs.age.version "1.4";
-        message = "secrets.nix: age ${pkgs.age.version} makes classical keys; the host key needs age 1.4 or later.";
+        message = "modules/secrets: age ${pkgs.age.version} makes classical keys; the host key needs age 1.4 or later.";
       }
       {
         assertion = pub == null || postQuantum pub;

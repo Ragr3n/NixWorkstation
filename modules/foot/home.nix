@@ -1,7 +1,7 @@
-# foot, set up like Ghostty (ghostty.nix): the theme's monospace font
-# (modules/nixos/theme.nix), matugen colours, padding, and keys for tmux. The
+# foot, set up like Ghostty (modules/ghostty): the theme's monospace font
+# (modules/theme), matugen colours, padding, and keys for tmux. The
 # colours are a matugen template, dotfiles/matugen/templates/foot-colors.ini,
-# that the config loads. Enabled by modules/nixos/terminal.nix.
+# that the config loads. Enabled by default.nix.
 { config, lib, osConfig, ... }:
 
 let
@@ -29,7 +29,7 @@ in
           include = colors;
         };
 
-        # tmux's new and close window (modules/home-manager/tmux.nix). Plainly
+        # tmux's new and close window (modules/tmux/home.nix). Plainly
         # sent they'd arrive as Ctrl+T and Ctrl+W, so send them as CSI u codes
         # ("t" and "w" with Ctrl+Shift), which tmux tells apart. foot already sends
         # tmux's Ctrl+Enter, Ctrl+Shift+Enter and Ctrl+Escape that way.

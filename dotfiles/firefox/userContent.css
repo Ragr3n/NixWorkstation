@@ -1,5 +1,5 @@
 /* Styles pages Firefox shows in tabs: here, the New Tab page. Linked as part of
-   the profile's chrome/ folder by modules/home-manager/firefox.nix; restart
+   the profile's chrome/ folder by modules/firefox/home.nix; restart
    Firefox to apply changes. This file applies to every website, so anything
    that isn't the shared URL bar is limited to Firefox's start pages below;
    colors.css limits itself the same way. */

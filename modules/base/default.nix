@@ -6,8 +6,11 @@ let
   names = builtins.attrNames cfg.users;
 in
 {
+  # The Home Manager side, for every user: bash.
+  imports = [ { home-manager.sharedModules = [ ./home.nix ]; } ];
+
   options.workstation = {
-    # Other modules add per-user settings here too, such as git.nix.
+    # Other modules add per-user settings here too, such as modules/git.
     users = lib.mkOption {
       type = lib.types.attrsOf (lib.types.submodule {
         options = {
@@ -31,7 +34,7 @@ in
       description = ''
         The user whose home holds the repo (repoPath). Their dotfiles link into it,
         so edits apply without a rebuild; other users get a copy, refreshed by
-        each rebuild (modules/home-manager/dotfiles.nix).
+        each rebuild (modules/dotfiles/home.nix).
       '';
     };
 

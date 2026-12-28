@@ -1,7 +1,7 @@
 # tmux, themed to match: matugen colours and slanted tabs. The theme is a
 # matugen template, dotfiles/matugen/templates/tmux-theme.conf, that the config
 # loads; edit the theme there and run matugen to apply it. Enabled by
-# modules/nixos/terminal.nix.
+# default.nix.
 #
 # Keys are mostly Omarchy's (github.com/basecamp/omarchy, config/tmux/tmux.conf):
 #   prefix          Ctrl+Space, or Ctrl+B

@@ -24,7 +24,7 @@ in
     programs.vscode = {
       enable = true;
       # VS Code doesn't recognise Hyprland as a desktop, so it can't pick a
-      # keyring itself; this is GNOME Keyring (modules/nixos/hyprland.nix).
+      # keyring itself; this is GNOME Keyring (modules/hyprland).
       # A flag rather than argv.json, which VS Code needs to write itself.
       package = pkgs.vscode.override {
         commandLineArgs = "--password-store=gnome-libsecret";

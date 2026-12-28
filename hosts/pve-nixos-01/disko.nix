@@ -10,7 +10,7 @@ in
 {
   disko.devices.disk.main = {
     type = "disk";
-    device = "/dev/sda"; # scsi0 (modules/nixos/proxmox-guest.nix)
+    device = "/dev/sda"; # scsi0 (modules/proxmox-guest)
     content = {
       type = "gpt";
       partitions = {

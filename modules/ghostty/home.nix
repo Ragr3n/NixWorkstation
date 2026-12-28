@@ -1,7 +1,7 @@
-# Ghostty: the theme's monospace font (modules/nixos/theme.nix), matugen
+# Ghostty: the theme's monospace font (modules/theme), matugen
 # colours, some padding, and keys for tmux. The colours are a matugen template,
 # dotfiles/matugen/templates/ghostty-colors, that the config loads. Enabled by
-# modules/nixos/terminal.nix.
+# default.nix.
 { config, lib, osConfig, pkgs, ... }:
 
 let
@@ -24,7 +24,7 @@ in
       window-padding-balance = true
 
       # Ghostty takes these for its own tabs and splits. "performable:" makes it
-      # pass them on, to tmux (modules/home-manager/tmux.nix), when it has none.
+      # pass them on, to tmux (modules/tmux/home.nix), when it has none.
       ${lib.concatMapStrings (n: "keybind = performable:alt+${n}=goto_tab:${n}\n")
         [ "1" "2" "3" "4" "5" "6" "7" "8" ]}keybind = performable:alt+9=last_tab
       ${lib.concatMapStrings (d: "keybind = performable:ctrl+alt+arrow_${d}=goto_split:${d}\n")

@@ -1,6 +1,6 @@
-"""Make a new module: modules/nixos/<name>.nix with its enable option, and with
---home-manager also modules/home-manager/<name>.nix, which the NixOS side
-turns on. Both default.nix files import every file in their folder, so nothing
+"""Make a new module: modules/<name>/default.nix with its enable option, and
+with --home-manager also modules/<name>/home.nix, which default.nix loads for
+every user and turns on. modules/default.nix imports every folder, so nothing
 else needs editing. Run it from anywhere in the repo:
 
     nix run .#new-module -- zellij --home-manager --host T480-nixos-01
@@ -31,10 +31,14 @@ NIXOS_ONLY = """\
 """
 
 NIXOS_WITH_HM = """\
-# System side of @DESC@: enables modules/home-manager/@NAME@.nix for every user.
+# System side of @DESC@: turns on home.nix for every user.
 { config, lib, ... }:
 
 {
+  # The Home Manager side, loaded for every user. It does nothing until it is
+  # turned on, below.
+  imports = [ { home-manager.sharedModules = [ ./home.nix ]; } ];
+
   options.workstation = {
     @NAME@.enable = lib.mkEnableOption "@DESC@";
   };
@@ -47,7 +51,7 @@ NIXOS_WITH_HM = """\
 """
 
 HOME_MANAGER = """\
-# @DESC@ for the user. Enabled by modules/nixos/@NAME@.nix.
+# @DESC@ for the user. Turned on by default.nix.
 { config, lib, pkgs, ... }:
 
 {
@@ -77,8 +81,8 @@ def repo_root():
     except (OSError, subprocess.CalledProcessError):
         fail("run this inside the repo")
     root = Path(out.stdout.strip())
-    if not (root / "flake.nix").is_file() or not (root / "modules/nixos").is_dir():
-        fail(f"{root} doesn't look like this repo (no flake.nix or modules/nixos)")
+    if not (root / "flake.nix").is_file() or not (root / "modules/default.nix").is_file():
+        fail(f"{root} doesn't look like this repo (no flake.nix or modules/default.nix)")
     return root
 
 
@@ -122,13 +126,14 @@ def main():
         if host not in hosts:
             fail(f"no host '{host}'; hosts are: {', '.join(hosts)}")
 
-    files = {root / "modules/nixos" / f"{name}.nix":
-             NIXOS_WITH_HM if args.home_manager else NIXOS_ONLY}
+    folder = root / "modules" / name
+    if folder.exists():
+        fail(f"modules/{name} already exists")
+    files = {folder / "default.nix": NIXOS_WITH_HM if args.home_manager else NIXOS_ONLY}
     if args.home_manager:
-        files[root / "modules/home-manager" / f"{name}.nix"] = HOME_MANAGER
-    for path in files:
-        if path.exists():
-            fail(f"{path.relative_to(root)} already exists")
+        files[folder / "home.nix"] = HOME_MANAGER
+
+    folder.mkdir()
 
     for path, template in files.items():
         path.write_text(fill(template, name, desc))

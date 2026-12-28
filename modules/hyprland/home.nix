@@ -1,4 +1,4 @@
-# Links this user's dotfiles (workstation.dotfiles, see dotfiles.nix) into
+# Links this user's dotfiles (workstation.dotfiles, see modules/dotfiles) into
 # ~/.config. For the repo owner they're the checkout, so edits apply without a
 # rebuild.
 { config, lib, pkgs, ... }:

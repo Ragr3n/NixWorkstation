@@ -1,8 +1,12 @@
 # System side of Hyprland. Log in on the TTY and run `start-hyprland`.
-# The user side is modules/home-manager/hyprland.nix, enabled from here.
+# The user side is home.nix, turned on from here.
 { config, lib, ... }:
 
 {
+  # The Home Manager side, loaded for every user. It does nothing until it is
+  # turned on, below.
+  imports = [ { home-manager.sharedModules = [ ./home.nix ]; } ];
+
   options.workstation = {
     hyprland.enable = lib.mkEnableOption "Hyprland and Quickshell";
   };

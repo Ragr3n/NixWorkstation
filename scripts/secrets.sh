@@ -14,7 +14,7 @@
 # write .sops.yaml, so each host's file is encrypted for that host's key and
 # every person's (secrets/keys/<user>.pub); and re-encrypt the existing files
 # for them. Only post-quantum age keys (age1pq1…) are accepted. .sops.yaml is
-# JSON, which sops reads as YAML. See modules/nixos/secrets.nix.
+# JSON, which sops reads as YAML. See modules/secrets.
 
 root=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "secrets: run this inside the repo" >&2; exit 1; }
 cd "$root"

@@ -15,8 +15,9 @@ hosts/<name>/           one machine; the folder name is its hostname
   host.nix                channel: "stable" or "unstable"
   default.nix             hardware, users and enabled modules
   disko.nix               disk layout
-modules/nixos/          system modules, enabled with workstation.<name>.enable; all imported
-modules/home-manager/   user modules, turned on by their modules/nixos side; all imported
+modules/<name>/         one module, enabled with workstation.<name>.enable; every folder is imported
+  default.nix             its option and system settings
+  home.nix                its Home Manager side, if any, loaded by default.nix for every user
 dotfiles/               linked into ~/.config on the VM; edits apply without a rebuild
 scripts/install.sh      installs a host from the NixOS ISO
 scripts/new-module.py   makes a module; run with nix run .#new-module -- <name>
@@ -26,8 +27,8 @@ To add a host, create a folder in `hosts/` with those three files. `flake.nix` d
 
 To add a module, run `nix run .#new-module -- <name>`, with `--home-manager` for user programs and dotfiles and
 `--host <name>` to enable it on a host. It writes the files, adds them to git and checks that every host still
-evaluates; then fill in the `config` block. Every `.nix` file in `modules/nixos/` and `modules/home-manager/` is
-imported, so nothing else needs editing.
+evaluates; then fill in the `config` blocks. Every folder in `modules/` is imported, and its `default.nix` loads its
+`home.nix`, so nothing else needs editing.
 
 To add a user, add `workstation.users.<name> = { };` to the host, with `admin = true` for sudo and
 `git = { name = "..."; email = "..."; }` for their commits, then set their password with `sudo passwd <name>`. Every
@@ -82,7 +83,7 @@ sudo systemd-cryptenroll /dev/disk/by-partlabel/disk-main-luks \
 
 ### Hardening
 
-The T480 enables `modules/nixos/hardening.nix`. Things you may notice:
+The T480 enables `modules/hardening`. Things you may notice:
 
 - Thunderbolt is off, so Thunderbolt docks don't work. USB-C charging, USB and DisplayPort still do.
   To use a dock, remove `"thunderbolt"` from the module.
@@ -229,7 +230,7 @@ nix run .#deploy -- pve-nixos-01
 Secrets are kept in `secrets/<host>.json`, encrypted with [sops](https://github.com/getsops/sops), and decrypted at boot
 into `/run/secrets/<name>` by [sops-nix](https://github.com/Mic92/sops-nix). Only post-quantum keys can open them: age's
 hybrid ML-KEM-768 + X25519 keys (`age1pq1…`), safe as long as either holds. Every rebuild refuses a secrets file that a
-classical key, PGP or a cloud key service could open (`modules/nixos/secrets.nix`).
+classical key, PGP or a cloud key service could open (`modules/secrets`).
 
 Once, make your own key, and back up `keys.txt` somewhere safe, such as your password manager. Without it you can't
 edit secrets; the hosts can still read them.

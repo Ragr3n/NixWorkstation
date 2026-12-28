@@ -1,8 +1,8 @@
 # Fonts and icon pack for the whole desktop, changed per host in
 # hosts/<name>/default.nix. Fonts go into fontconfig's defaults, which Firefox,
-# Quickshell and most apps follow; modules/home-manager/theme.nix applies them
-# and the icons to GTK and Quickshell, and vscode.nix, ghostty.nix and foot.nix
-# to VS Code, Ghostty and foot. Off, apps keep their own fonts and icons.
+# Quickshell and most apps follow; home.nix applies them and the icons to GTK
+# and Quickshell, and the vscode, ghostty and foot modules to VS Code, Ghostty
+# and foot. Off, apps keep their own fonts and icons.
 # Each defaults to what this repo uses; set one to null to leave the apps'
 # own default.
 { config, lib, pkgs, ... }:
@@ -26,6 +26,10 @@ let
   };
 in
 {
+  # The Home Manager side, loaded for every user. It does nothing until it is
+  # turned on, below.
+  imports = [ { home-manager.sharedModules = [ ./home.nix ]; } ];
+
   options.workstation = {
     theme = {
       enable = lib.mkEnableOption "the fonts and icon pack";

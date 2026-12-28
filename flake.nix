@@ -25,9 +25,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Makes VMs on a Proxmox VE cluster: `nix run .#nixmoxer -- <host>`; see
-    # modules/nixos/proxmox-guest.nix. Not following our nixpkgs, as its README asks.
+    # modules/proxmox-guest. Not following our nixpkgs, as its README asks.
     proxmox-nixos.url = "github:SaumonNet/proxmox-nixos";
-    # Secrets, decrypted at boot; see modules/nixos/secrets.nix.
+    # Secrets, decrypted at boot; see modules/secrets.
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -64,7 +64,7 @@
             inputs.lanzaboote.nixosModules.lanzaboote
             inputs.sops-nix.nixosModules.sops
             home-manager.nixosModules.home-manager
-            ./modules/nixos
+            ./modules
             ./hosts/${name}
             {
               networking.hostName = name;
@@ -72,7 +72,6 @@
                 useGlobalPkgs = true;
                 useUserPackages = true;
                 extraSpecialArgs = { inherit inputs; };
-                sharedModules = [ ./modules/home-manager ];
                 backupFileExtension = "bak";
               };
             }
