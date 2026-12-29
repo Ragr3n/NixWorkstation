@@ -19,7 +19,9 @@ let
       fi
       # --attach: get the display through libvirt, which works whatever the
       # VM's display listens on (virt-manager's VMs listen on nothing else).
-      exec cage -- virt-viewer --attach --full-screen --wait "$1"
+      # cage -s: Ctrl+Alt+F<n> switches the host's TTY, so another VM can
+      # run on another TTY; without it cage hands the keys to the VM.
+      exec cage -s -- virt-viewer --attach --full-screen --wait "$1"
     '';
   };
 in

@@ -1,6 +1,6 @@
 # Applies the host's fonts and icon pack (workstation.theme, see default.nix)
-# to the user's apps. GTK takes them where gtk.enable is on, which
-# modules/hyprland/home.nix does. Enabled by default.nix.
+# to the user's apps. GTK takes them where gtk.enable is on, which the
+# hyprland and minimal-desktop modules do. Enabled by default.nix.
 { config, lib, osConfig, ... }:
 
 let

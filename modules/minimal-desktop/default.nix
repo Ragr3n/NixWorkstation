@@ -61,6 +61,11 @@ in
     };
 
     home-manager.sharedModules = [ ({ config, ... }: {
+      # Writes the GTK settings that carry the host's icon pack and font
+      # (modules/theme). Without them GTK apps, e.g. virt-viewer in `vm`, have
+      # no icon theme and draw empty frames.
+      gtk.enable = lib.mkDefault true;
+
       workstation.colors = {
         enable = lib.mkDefault true;
         templates.sway = {
