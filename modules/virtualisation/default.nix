@@ -17,7 +17,9 @@ let
       if [ "$state" = "shut off" ]; then
         virsh start "$1"
       fi
-      exec cage -- virt-viewer --full-screen --wait "$1"
+      # --attach: get the display through libvirt, which works whatever the
+      # VM's display listens on (virt-manager's VMs listen on nothing else).
+      exec cage -- virt-viewer --attach --full-screen --wait "$1"
     '';
   };
 in
@@ -38,6 +40,25 @@ in
       };
     };
     virtualisation.spiceUSBRedirection.enable = true;
+
+    # Start libvirt's "default" NAT network, which VMs made in virt-manager
+    # use. NixOS installs it but never starts it, so after a reboot those VMs
+    # fail with "network 'default' is not active".
+    systemd.services.libvirt-default-network = {
+      description = "libvirt's default NAT network";
+      requires = [ "libvirtd.service" ];
+      after = [ "libvirtd.service" ];
+      wantedBy = [ "multi-user.target" ];
+      path = [ config.virtualisation.libvirtd.package ];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+      };
+      script = ''
+        virsh -c qemu:///system net-list --name | grep -qx default ||
+          virsh -c qemu:///system net-start default
+      '';
+    };
 
     programs.virt-manager.enable = true;
     environment.systemPackages = [ vm pkgs.virt-viewer ];
