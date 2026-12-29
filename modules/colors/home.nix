@@ -2,7 +2,8 @@
 # template with a theme's colours and wallpaper, then reloads the apps that
 # can. Themes are themes/<name>.json; the default comes from the host
 # (workstation.colors.theme), and `theme <name>` keeps its choice across
-# rebuilds. Hyprland and minimal-desktop turn this on.
+# rebuilds. Hyprland and minimal-desktop turn this on. `theme import
+# <scheme.yaml>` turns a base16 scheme into a theme. The command is theme.py.
 #
 # A module adds a template with
 #   workstation.colors.templates.<name> = {
@@ -39,11 +40,10 @@ let
     }) cfg.templates;
   });
 
-  theme = pkgs.writeShellApplication {
-    name = "theme";
-    runtimeInputs = [ pkgs.jq ];
-    text = "manifest=${manifest}\n" + builtins.readFile ./theme.sh;
-  };
+  theme = pkgs.writers.writePython3Bin "theme" {
+    libraries = [ pkgs.python3Packages.pyyaml ];
+    flakeIgnore = [ "E501" ]; # long lines
+  } (builtins.replaceStrings [ "@manifest@" ] [ "${manifest}" ] (builtins.readFile ./theme.py));
 in
 {
   options.workstation = {
@@ -82,7 +82,8 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    home.packages = [ theme ];
+    # n-theme too, to sit with the repo's other n- commands.
+    home.packages = [ theme (pkgs.writeShellScriptBin "n-theme" ''exec ${lib.getExe theme} "$@"'') ];
 
     # Every rebuild fills the templates in again with the current theme, so
     # new and changed templates apply and every target exists: Hyprland and

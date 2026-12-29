@@ -124,8 +124,9 @@ def load_theme(name):
     if not isinstance(theme, dict):
         fail(problem)
     groups = [theme.get("colors"), theme.get("base16") or {}, theme.get("variants") or {}]
-    if not (groups[0] and all(isinstance(g, dict) for g in groups)
-            and all(isinstance(c, str) and COLOUR.match(c) for g in groups for c in g.values())):
+    if not groups[0] or not all(isinstance(g, dict) for g in groups):
+        fail(problem)
+    if not all(isinstance(c, str) and COLOUR.match(c) for g in groups for c in g.values()):
         fail(problem)
     return theme
 

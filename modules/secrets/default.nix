@@ -5,7 +5,7 @@
 # Each host makes its own key, /var/lib/sops-nix/key.txt, on its first rebuild
 # with this on, and publishes the public half as key.pub. Each person who edits
 # secrets keeps their key in ~/.config/sops/age/keys.txt and its public key in
-# secrets/keys/<user>.pub. `nix run .#secrets` saves this host's public key to
+# secrets/keys/<user>.pub. `n-secrets` saves this host's public key to
 # hosts/<name>/age.pub, writes .sops.yaml, and opens secrets/<host>.json; every
 # string in it becomes a secret. See README.md.
 #
@@ -77,7 +77,7 @@ in
     # sops-nix only makes the key once a secret is declared, but a secret needs
     # the key first; this makes it on the first rebuild either way, with the
     # command sops-nix uses, so whichever runs first, the other leaves it. The
-    # public half goes next to it, readable by `nix run .#secrets` without sudo;
+    # public half goes next to it, readable by `n-secrets` without sudo;
     # the key itself stays readable by root only.
     system.activationScripts.sops-host-key = lib.stringAfter [ "specialfs" ] ''
       if [ ! -f ${keyFile} ]; then
@@ -103,7 +103,7 @@ in
       {
         assertion = meta == null || (recipients != [ ] && builtins.all postQuantum recipients);
         message = "secrets/${host}.json can be opened by a key that isn't post-quantum; "
-          + "remove it from secrets/keys/ or hosts/*/age.pub and run `nix run .#secrets -- sync`.";
+          + "remove it from secrets/keys/ or hosts/*/age.pub and run `n-secrets sync`.";
       }
       {
         assertion = meta == null || otherKinds == [ ];
@@ -111,7 +111,7 @@ in
       }
       {
         assertion = meta == null || pub == null || builtins.elem pub recipients;
-        message = "secrets/${host}.json isn't encrypted for this host's key; run `nix run .#secrets -- sync`.";
+        message = "secrets/${host}.json isn't encrypted for this host's key; run `n-secrets sync`.";
       }
     ];
   };

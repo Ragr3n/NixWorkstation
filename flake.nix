@@ -24,7 +24,7 @@
       url = "github:nix-community/lanzaboote/v1.2.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Makes VMs on a Proxmox VE cluster: `nix run .#nixmoxer -- <host>`; see
+    # Makes VMs on a Proxmox VE cluster: `n-nixmoxer <host>`; see
     # modules/proxmox-guest. Not following our nixpkgs, as its README asks.
     proxmox-nixos.url = "github:SaumonNet/proxmox-nixos";
     # Secrets, decrypted at boot; see modules/secrets.
@@ -89,7 +89,8 @@
         touch $out
       '';
 
-      # Helper scripts, run with `nix run .#<name>`. See the scripts for details.
+      # Helper scripts, run with `n-<name>` from any folder (modules/base), or
+      # `nix run .#<name>` here. See the scripts for details.
       apps.x86_64-linux =
         let
           app = description: script: {
@@ -125,7 +126,7 @@
               runtimeInputs = [ pkgs.git pkgs.nixos-rebuild ];
               text = ''
                 if [ $# -lt 1 ] || [ $# -gt 2 ]; then
-                  echo "usage: nix run .#deploy -- <host> [<ssh address>]  (default address: <host>)" >&2
+                  echo "usage: n-deploy <host> [<ssh address>]  (default address: <host>)" >&2
                   exit 2
                 fi
                 cd "$(git rev-parse --show-toplevel)"

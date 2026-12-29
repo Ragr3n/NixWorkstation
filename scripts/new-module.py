@@ -3,7 +3,7 @@ with --home-manager also modules/<name>/home.nix, which default.nix loads for
 every user and turns on. modules/default.nix imports every folder, so nothing
 else needs editing. Run it from anywhere in the repo:
 
-    nix run .#new-module -- zellij --home-manager --host T480-nixos-01
+    n-new-module zellij --home-manager --host T480-nixos-01
 
 It writes the files, adds them to git (Nix ignores files git doesn't know),
 optionally enables the module on hosts, and evaluates every host to check.

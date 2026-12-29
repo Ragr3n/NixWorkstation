@@ -1,8 +1,8 @@
 # Makes a host's VM on its Proxmox cluster, with nixmoxer from proxmox-nixos:
-#   nix run .#nixmoxer -- [--cluster <name>] [--node <node>] <host>
+#   n-nixmoxer [--cluster <name>] [--node <node>] <host>
 #
 # The API settings for each cluster are in secrets/people.json, which only the
-# people in secrets/keys/ can open (nix run .#secrets -- people):
+# people in secrets/keys/ can open (n-secrets people):
 #   { "proxmox": { "<cluster>": { "host": "pve.example.lan:8006",
 #       "user": "nixmoxer@pve", "token_name": "deploy", "token_value": "…",
 #       "verify_ssl": "1" } } }
@@ -13,7 +13,7 @@
 # "proxmox" section, nixmoxer reads ~/.config/nixmoxer.conf instead.
 
 fail() { echo "nixmoxer: $*" >&2; exit 1; }
-usage="usage: nix run .#nixmoxer -- [--cluster <name>] [--node <node>] <host>"
+usage="usage: n-nixmoxer [--cluster <name>] [--node <node>] <host>"
 
 cd "$(git rev-parse --show-toplevel)"
 

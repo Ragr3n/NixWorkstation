@@ -1,13 +1,13 @@
 # Edits a host's secrets, keeping the keys in step first:
-#   nix run .#secrets             this host's secrets/<host>.json
-#   nix run .#secrets -- <host>   another host's
-#   nix run .#secrets -- people   secrets/people.json, for the people only
-#   nix run .#secrets -- sync     only the keys, e.g. after adding or removing one
+#   n-secrets          this host's secrets/<host>.json
+#   n-secrets <host>   another host's
+#   n-secrets people   secrets/people.json, for the people only
+#   n-secrets sync     only the keys, e.g. after adding or removing one
 # Then rebuild that host; every string in the file appears in /run/secrets.
 #
 # secrets/people.json is encrypted only for the people's keys, never a host's,
 # so no machine decrypts it at boot. It holds what tools run from this repo
-# need, such as the Proxmox clusters' API tokens (nix run .#nixmoxer).
+# need, such as the Proxmox clusters' API tokens (n-nixmoxer).
 #
 # Keeping the keys in step means: save this host's public key, which the
 # rebuild publishes as /var/lib/sops-nix/key.pub, to hosts/<host>/age.pub;
@@ -93,7 +93,7 @@ file=secrets/$target.json
 sops edit "$file" || [ $? -eq 200 ]
 [ -e "$file" ] && git add "$file"
 if [ "$target" = people ]; then
-  echo "saved; no host decrypts it. nix run .#nixmoxer reads its \"proxmox\" section"
+  echo "saved; no host decrypts it. n-nixmoxer reads its \"proxmox\" section"
 elif [ "$target" = "$this" ]; then
   echo "rebuild to apply (n-rebuild); each string appears in /run/secrets/<name>"
 else

@@ -1,5 +1,5 @@
 # What every host needs: users, locale, network, Nix.
-{ config, lib, pkgs, ... }:
+{ config, inputs, lib, pkgs, ... }:
 
 let
   cfg = config.workstation;
@@ -82,7 +82,15 @@ in
 
     hardware.enableRedistributableFirmware = true;
 
-    environment.systemPackages = [ pkgs.git ];
+    # n-<app> for each of the flake's apps (n-secrets, n-new-module...): runs
+    # `nix run .#<app>` in this repo's checkout, from any folder, so it always
+    # runs the scripts as they are in the checkout.
+    environment.systemPackages = [ pkgs.git ] ++ map (app:
+      pkgs.writeShellScriptBin "n-${app}" ''
+        cd ${lib.escapeShellArg cfg.repoPath} 2>/dev/null ||
+          { echo "n-${app}: no checkout of the repo at ${cfg.repoPath}" >&2; exit 1; }
+        exec nix run --option warn-dirty false .#${app} -- "$@"
+      '') (lib.attrNames inputs.self.apps.x86_64-linux);
 
     # Apply this repo's config for this host; its name is the flake attribute.
     environment.shellAliases.n-rebuild = "sudo nixos-rebuild switch --flake "

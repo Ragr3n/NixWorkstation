@@ -20,12 +20,12 @@ modules/<name>/         one module, enabled with workstation.<name>.enable; ever
   home.nix                its Home Manager side, if any, loaded by default.nix for every user
 dotfiles/               linked into ~/.config on the VM; edits apply without a rebuild
 scripts/install.sh      installs a host from the NixOS ISO
-scripts/new-module.py   makes a module; run with nix run .#new-module -- <name>
+scripts/new-module.py   makes a module; run with n-new-module <name>
 ```
 
 To add a host, create a folder in `hosts/` with those three files. `flake.nix` doesn't change.
 
-To add a module, run `nix run .#new-module -- <name>`, with `--home-manager` for user programs and dotfiles and
+To add a module, run `n-new-module <name>`, with `--home-manager` for user programs and dotfiles and
 `--host <name>` to enable it on a host. It writes the files, adds them to git and checks that every host still
 evaluates; then fill in the `config` blocks. Every folder in `modules/` is imported, and its `default.nix` loads its
 `home.nix`, so nothing else needs editing.
@@ -159,6 +159,10 @@ nix flake update --flake path:.                     # only to update
 sudo nixos-rebuild switch --flake path:.
 ```
 
+`n-rebuild` does the switch from any folder. The repo's other tools work from any folder too, as `n-<name>`:
+`n-theme`, `n-secrets`, `n-new-module`, `n-nixmoxer` and `n-deploy`. Each runs `nix run .#<name>` in the checkout,
+so a new app in `flake.nix` gets its `n-` command on the next rebuild.
+
 The VMs themselves aren't described in this repo. Back up `/var/lib/libvirt` if you want to keep them, and run
 `virsh dumpxml <name>` to save a VM's settings.
 
@@ -174,8 +178,18 @@ theme reload           # apply the current one again, e.g. after editing a templ
 
 A theme is `modules/colors/themes/<name>.json`: a wallpaper file name and its colours, lowercase `#rrggbb`. The
 `colors` group uses Material colour names (`primary`, `surface`, `on_surface`...), `base16` the terminal palette, and
-`variants` tuned shades VS Code uses. To add one, copy a theme and change its colours. The wallpaper is a file in
-`dotfiles/quickshell/wallpapers/`, which git ignores; without the file, the theme applies without a wallpaper.
+`variants` tuned shades VS Code uses. To add one, copy a theme and change its colours, or import a
+[base16 scheme](https://github.com/tinted-theming/schemes), YAML or JSON:
+
+```sh
+theme import ~/Downloads/gruvbox-dark-hard.yaml   # writes themes/gruvbox-dark-hard.json
+theme import scheme.yaml my-name                  # or under a name of your own
+```
+
+The import fills in the Material colours the way `muted-orange` uses its base16 palette
+(`from_base16` in `modules/colors/theme.py`), leaves the wallpaper empty and never overwrites a theme. `git add` the new file to
+keep it. The wallpaper is a file in `dotfiles/quickshell/wallpapers/`, which git ignores; without the file, the theme
+applies without a wallpaper.
 
 The host's `workstation.colors.theme` is the default, and `theme <name>` keeps its choice across rebuilds. Each
 rebuild fills the templates in again, but only `theme` reloads apps. Hyprland, Quickshell, tmux, Ghostty, starship and
@@ -191,9 +205,9 @@ A host with `workstation.proxmox-guest.enable = true` is a VM on the Proxmox VE 
 [nixmoxer](https://github.com/SaumonNet/proxmox-nixos) from its config:
 
 ```sh
-nix run .#nixmoxer -- pve-nixos-01                 # make the VM; it installs itself and reboots
-nix run .#deploy -- pve-nixos-01                   # later: build here, switch the VM over SSH
-nix run .#deploy -- pve-nixos-01 robin@10.0.0.5    # the same, when its name doesn't resolve
+n-nixmoxer pve-nixos-01               # make the VM; it installs itself and reboots
+n-deploy pve-nixos-01                 # later: build here, switch the VM over SSH
+n-deploy pve-nixos-01 robin@10.0.0.5  # the same, when its name doesn't resolve
 ```
 
 nixmoxer builds an installer ISO from the host's config, uploads it to the node's `local` storage, and creates the VM
@@ -215,7 +229,7 @@ pveum aclmod / -user nixmoxer@pve -role NixMoxer
 pveum user token add nixmoxer@pve deploy --privsep 0   # prints the token's value once
 ```
 
-Then run `nix run .#secrets -- people` and add one entry per cluster, under a name of your choosing:
+Then run `n-secrets people` and add one entry per cluster, under a name of your choosing:
 
 ```json
 {
@@ -234,7 +248,7 @@ Then run `nix run .#secrets -- people` and add one entry per cluster, under a na
 
 Each value is a string; `verify_ssl` is `"0"` for Proxmox's self-signed certificate. The cluster names aren't
 encrypted, only the settings. A host picks its cluster with `workstation.proxmox-guest.cluster = "home";`;
-`nix run .#nixmoxer -- --cluster lab <host>` overrides it, and with only one cluster in the file that one is used.
+`n-nixmoxer --cluster lab <host>` overrides it, and with only one cluster in the file that one is used.
 Without a `proxmox` section, nixmoxer falls back to `~/.config/nixmoxer.conf` (kept out of git).
 
 The VM's users log in over SSH with the keys in `workstation.users.<name>.sshKeys`, and have no password, so sudo
@@ -244,8 +258,8 @@ For secrets, the VM makes its key on first boot. Copy it into the repo, then edi
 
 ```sh
 ssh pve-nixos-01 cat /var/lib/sops-nix/key.pub > hosts/pve-nixos-01/age.pub
-nix run .#secrets -- pve-nixos-01
-nix run .#deploy -- pve-nixos-01
+n-secrets pve-nixos-01
+n-deploy pve-nixos-01
 ```
 
 ## Secrets
@@ -268,14 +282,14 @@ On a host with `workstation.secrets.enable = true`:
 
 ```sh
 n-rebuild                  # the first time only: makes the host's key
-nix run .#secrets          # opens this host's secrets in $EDITOR
+n-secrets                  # opens this host's secrets in $EDITOR
 n-rebuild                  # each string in the file appears in /run/secrets/<name>
 ```
 
-`nix run .#secrets` first saves the host's public key to `hosts/<host>/age.pub`, writes `.sops.yaml`, and re-encrypts
-the files for every host's and person's key, then stages them in git. `nix run .#secrets -- <host>` edits another
-host's file; `nix run .#secrets -- people` edits `secrets/people.json`, which only the people in `secrets/keys/` can
-open, for tools run from this repo; `nix run .#secrets -- sync` only does the keys, e.g. after adding or removing
+`n-secrets` first saves the host's public key to `hosts/<host>/age.pub`, writes `.sops.yaml`, and re-encrypts
+the files for every host's and person's key, then stages them in git. `n-secrets <host>` edits another
+host's file; `n-secrets people` edits `secrets/people.json`, which only the people in `secrets/keys/` can
+open, for tools run from this repo; `n-secrets sync` only does the keys, e.g. after adding or removing
 someone's `.pub`. A host's key is saved automatically only on that host: run it there once, or copy the host's
 `/var/lib/sops-nix/key.pub` to `hosts/<host>/age.pub`.
 

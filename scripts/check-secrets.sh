@@ -95,7 +95,7 @@ if [ "$failed" -ne 0 ]; then
   cat >&2 <<'EOF'
 
 check-secrets: found sensitive data in the clear; nothing was committed.
-Edit secrets with `nix run .#secrets`, which keeps them encrypted. If gitleaks
+Edit secrets with `n-secrets`, which keeps them encrypted. If gitleaks
 flagged something that isn't a secret, put `gitleaks:allow` in a comment on
 that line, or its fingerprint in .gitleaksignore.
 EOF

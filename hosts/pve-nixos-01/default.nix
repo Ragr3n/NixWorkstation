@@ -1,6 +1,6 @@
 # Headless NixOS server, a VM on the Proxmox cluster, running stable. Made with
-# `nix run .#nixmoxer -- pve-nixos-01`, updated with
-# `nix run .#deploy -- pve-nixos-01`.
+# `n-nixmoxer pve-nixos-01`, updated with
+# `n-deploy pve-nixos-01`.
 { modulesPath, ... }:
 
 {
@@ -26,12 +26,12 @@
   };
 
   virtualisation.proxmox = {
-    node = "pve"; # or pick one: nix run .#nixmoxer -- --node <node> pve-nixos-01
+    node = "pve"; # or pick one: n-nixmoxer --node <node> pve-nixos-01
     cores = 2;
     memory = 4096; # MiB
   };
 
-  # `nix run .#deploy` switches it over SSH as robin, who has no password (the
+  # `n-deploy` switches it over SSH as robin, who has no password (the
   # installer sets none), so sudo can't ask for one. Wheel can already become
   # root, so trusting it to add to the Nix store gives it nothing new.
   security.sudo.wheelNeedsPassword = false;

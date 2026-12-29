@@ -1,11 +1,11 @@
 # A VM on a Proxmox VE cluster, made with nixmoxer from proxmox-nixos.
-# `nix run .#nixmoxer -- <host>` creates the VM through the Proxmox API from
+# `n-nixmoxer <host>` creates the VM through the Proxmox API from
 # virtualisation.proxmox, and boots it from an installer ISO built from the
 # host's own config. The installer wipes the disk with the host's disko.nix,
 # installs, and reboots into the new system. See README.md.
 #
 # virtualisation.proxmox only applies when the VM is made; changing it later
-# does nothing to the VM. Update the system with `nix run .#deploy -- <host>`.
+# does nothing to the VM. Update the system with `n-deploy <host>`.
 { config, lib, inputs, ... }:
 
 let
@@ -24,7 +24,7 @@ in
       example = "home";
       description = ''
         Which cluster in the "proxmox" section of secrets/people.json
-        `nix run .#nixmoxer` makes the VM on. Null: the only one there.
+        `n-nixmoxer` makes the VM on. Null: the only one there.
       '';
     };
 
