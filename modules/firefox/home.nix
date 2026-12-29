@@ -1,15 +1,12 @@
-# Firefox with uBlock Origin and Bitwarden, and a profile whose chrome/ folder is
-# dotfiles/firefox, so userChrome.css applies on the next Firefox start without
-# a rebuild. Firefox installs the extensions from addons.mozilla.org on first
-# start and keeps them up to date; enterprise policy stops them from being
-# removed or disabled.
+# Firefox with uBlock Origin and Bitwarden, kept installed by policy, and chrome/ linked to
+# dotfiles/firefox.
 { config, lib, ... }:
 
 let
   dir = "${config.workstation.dotfiles}/firefox";
   profile = "${config.programs.firefox.configPath}/default";
 
-  # Installs an extension from addons.mozilla.org by its slug in the add-on's URL.
+  # By the slug in the add-on's URL
   extension = slug: {
     installation_mode = "force_installed";
     install_url = "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi";
@@ -28,11 +25,9 @@ in
           "extensions.activeThemeID" = "default-theme@mozilla.org";
           "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
           "widget.gtk.libadwaita-colors.enabled" = false;
-          # Hides the New Tab weather card: the first for the page's newer
-          # ("Nova") design, the second for the older one.
+          # Hides the New Tab weather card (new and old design)
           "browser.newtabpage.activity-stream.widgets.weather.enabled" = false;
           "browser.newtabpage.activity-stream.showWeather" = false;
-          # No sponsored shortcuts on the New Tab page.
           "browser.newtabpage.activity-stream.showSponsoredTopSites" = false;
         };
       };
@@ -46,7 +41,7 @@ in
 
     home.file."${profile}/chrome".source = config.lib.file.mkOutOfStoreSymlink dir;
 
-    # Git-ignored; userChrome.css imports it. Firefox needs a restart to see it.
+    # Written by `theme`; restart Firefox to see it
     workstation.colors.templates.firefox = {
       template = ./colors.css;
       target = "${dir}/colors.css";

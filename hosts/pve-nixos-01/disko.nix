@@ -1,6 +1,4 @@
-# ESP + btrfs on the VM's one disk. Not encrypted: it has to boot unattended,
-# and the disk lives on the Proxmox cluster's storage. nixmoxer's installer
-# WIPES this disk.
+# ESP + btrfs, unencrypted so it boots unattended. nixmoxer's installer WIPES it.
 let
   subvolume = mountpoint: {
     inherit mountpoint;

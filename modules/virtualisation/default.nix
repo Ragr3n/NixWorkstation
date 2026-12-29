@@ -1,8 +1,8 @@
-# KVM virtual machines through libvirt. Create them in virt-manager (README.md).
+# KVM VMs through libvirt; make them in virt-manager.
 { config, lib, pkgs, ... }:
 
 let
-  # Show one VM full screen from the TTY, without a desktop.
+  # `vm <name>`: one VM full screen from a TTY
   vm = pkgs.writeShellApplication {
     name = "vm";
     runtimeInputs = [ config.virtualisation.libvirtd.package pkgs.cage pkgs.virt-viewer ];
@@ -17,10 +17,8 @@ let
       if [ "$state" = "shut off" ]; then
         virsh start "$1"
       fi
-      # --attach: get the display through libvirt, which works whatever the
-      # VM's display listens on (virt-manager's VMs listen on nothing else).
-      # cage -s: Ctrl+Alt+F<n> switches the host's TTY, so another VM can
-      # run on another TTY; without it cage hands the keys to the VM.
+      # --attach: virt-manager's VMs only show their display through libvirt.
+      # -s: Ctrl+Alt+F<n> switches the host's TTY instead of reaching the VM.
       exec cage -s -- virt-viewer --attach --full-screen --wait "$1"
     '';
   };
@@ -43,9 +41,7 @@ in
     };
     virtualisation.spiceUSBRedirection.enable = true;
 
-    # Start libvirt's "default" NAT network, which VMs made in virt-manager
-    # use. NixOS installs it but never starts it, so after a reboot those VMs
-    # fail with "network 'default' is not active".
+    # NixOS installs libvirt's default network but never starts it.
     systemd.services.libvirt-default-network = {
       description = "libvirt's default NAT network";
       requires = [ "libvirtd.service" ];
@@ -64,12 +60,11 @@ in
 
     programs.virt-manager.enable = true;
     environment.systemPackages = [ vm pkgs.virt-viewer ];
-    # Admins manage VMs.
     users.users = lib.mapAttrs (_: user: {
       extraGroups = lib.optionals user.admin [ "libvirtd" ];
     }) config.workstation.users;
 
-    # Copy-on-write makes VM disks slow on btrfs. New files inherit +C.
+    # Copy-on-write makes VM disks slow on btrfs
     systemd.tmpfiles.rules = [
       "d /var/lib/libvirt/images 0711 root root -"
       "h /var/lib/libvirt/images - - - - +C"

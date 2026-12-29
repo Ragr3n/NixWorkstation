@@ -4,7 +4,7 @@ import QtQuick.Shapes
 Item {
     id: hexagonContainer
     width: 200
-    height: 173.2 // Maintain a proper 1:0.866 ratio for a regular hexagon
+    height: 173.2 // 1:0.866, a regular hexagon
 
     property color fillColor: "#3584e4"
     property color strokeColor: "#ffffff"
@@ -12,7 +12,6 @@ Item {
 
     Shape {
         anchors.fill: parent
-        // Improves rendering smoothness
         layer.enabled: true
         layer.samples: 4
 
@@ -29,7 +28,7 @@ Item {
                     Qt.point(hexagonContainer.width * 0.75, hexagonContainer.height),
                     Qt.point(hexagonContainer.width * 0.25, hexagonContainer.height),
                     Qt.point(0, hexagonContainer.height * 0.5),
-                    Qt.point(hexagonContainer.width * 0.25, 0) // Closes the path
+                    Qt.point(hexagonContainer.width * 0.25, 0)
                 ]
             }
         }

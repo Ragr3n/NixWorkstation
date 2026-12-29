@@ -1,20 +1,8 @@
-# Edits a host's secrets, keeping the keys in step first:
-#   n-secrets          this host's secrets/<host>.json
-#   n-secrets <host>   another host's
-#   n-secrets people   secrets/people.json, for the people only
-#   n-secrets sync     only the keys, e.g. after adding or removing one
-# Then rebuild that host; every string in the file appears in /run/secrets.
-#
-# secrets/people.json is encrypted only for the people's keys, never a host's,
-# so no machine decrypts it at boot. It holds what tools run from this repo
-# need, such as the Proxmox clusters' API tokens (n-nixmoxer).
-#
-# Keeping the keys in step means: save this host's public key, which the
-# rebuild publishes as /var/lib/sops-nix/key.pub, to hosts/<host>/age.pub;
-# write .sops.yaml, so each host's file is encrypted for that host's key and
-# every person's (secrets/keys/<user>.pub); and re-encrypt the existing files
-# for them. Only post-quantum age keys (age1pq1…) are accepted. .sops.yaml is
-# JSON, which sops reads as YAML. See modules/secrets.
+# Edits secrets after syncing keys (host keys to hosts/<host>/age.pub, .sops.yaml, re-encryption):
+#   n-secrets [<host>]   a host's secrets/<host>.json (default: this host)
+#   n-secrets people     secrets/people.json: people's keys only, for tools like n-nixmoxer
+#   n-secrets sync       only sync the keys
+# Post-quantum age keys (age1pq1…) only. .sops.yaml is JSON, which sops reads as YAML.
 
 root=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "secrets: run this inside the repo" >&2; exit 1; }
 cd "$root"
@@ -35,7 +23,6 @@ if [ "$target" != sync ] && [ "$target" != people ] && [ ! -d "hosts/$target" ];
   fail "no host '$target' in hosts/"
 fi
 
-# This host's public key, if its rebuild has made one.
 published=/var/lib/sops-nix/key.pub
 if [ -d "hosts/$this" ] && [ -s "$published" ]; then
   pub=$(key "$published")
@@ -62,7 +49,7 @@ for f in hosts/*/age.pub; do
   rules+=("$(jq -cn --arg re "^secrets/${host}\\.json\$" --arg host "$(key "$f")" \
     '{ path_regex: $re, key_groups: [ { age: ([ $host ] + $ARGS.positional) } ] }' --args "${people[@]}")")
 done
-# The people's own file: their keys only.
+# People's keys only
 rules+=("$(jq -cn '{ path_regex: "^secrets/people\\.json$", key_groups: [ { age: $ARGS.positional } ] }' \
   --args "${people[@]}")")
 

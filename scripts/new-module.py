@@ -1,12 +1,7 @@
-"""Make a new module: modules/<name>/default.nix with its enable option, and
-with --home-manager also modules/<name>/home.nix, which default.nix loads for
-every user and turns on. modules/default.nix imports every folder, so nothing
-else needs editing. Run it from anywhere in the repo:
+"""Makes modules/<name>/ (with --home-manager, home.nix too), adds it to git, optionally
+enables it on hosts, and evaluates every host:
 
     n-new-module zellij --home-manager --host T480-nixos-01
-
-It writes the files, adds them to git (Nix ignores files git doesn't know),
-optionally enables the module on hosts, and evaluates every host to check.
 """
 
 import argparse
@@ -35,8 +30,7 @@ NIXOS_WITH_HM = """\
 { config, lib, ... }:
 
 {
-  # The Home Manager side, loaded for every user. It does nothing until it is
-  # turned on, below.
+  # Home Manager side; does nothing until turned on below
   imports = [ { home-manager.sharedModules = [ ./home.nix ]; } ];
 
   options.workstation = {
@@ -44,7 +38,7 @@ NIXOS_WITH_HM = """\
   };
 
   config = lib.mkIf config.workstation.@NAME@.enable {
-    # A user can opt out: home-manager.users.<name>.workstation.@NAME@.enable = false.
+    # Users can opt out with workstation.@NAME@.enable = false.
     home-manager.sharedModules = [ { workstation.@NAME@.enable = lib.mkDefault true; } ];
   };
 }
@@ -87,8 +81,7 @@ def repo_root():
 
 
 def enable_on_host(root, host, name):
-    """Add `<name>.enable = true;` as the first line of the host's
-    `workstation = {` block. Returns False if there's no such block."""
+    """Adds `<name>.enable = true;` to the host's `workstation = {` block; False if missing."""
     path = root / "hosts" / host / "default.nix"
     lines = path.read_text().splitlines(keepends=True)
     for i, line in enumerate(lines):
@@ -153,7 +146,7 @@ def main():
     print("checking every host evaluates...")
     failed = False
     for host in hosts:
-        # The whole system, so a mistake in the module shows up, not just the option.
+        # The whole system, so a mistake in the module shows up
         result = subprocess.run(
             ["nix", "eval", "--raw", f"{root}#nixosConfigurations.{host}.config", "--apply",
              f"c: builtins.seq c.system.build.toplevel.drvPath (if c.workstation.{name}.enable then \"enabled\" else \"off\")"],

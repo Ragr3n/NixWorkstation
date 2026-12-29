@@ -1,7 +1,4 @@
-# foot, set up like Ghostty (modules/ghostty): the theme's monospace font
-# (modules/theme), the colour theme (modules/colors), padding, and keys for
-# tmux. The colours are a template, colors.ini, that the config loads. Enabled
-# by default.nix.
+# foot, set up like Ghostty: the theme's font and colours, and keys for tmux.
 { config, lib, osConfig, ... }:
 
 let
@@ -19,20 +16,17 @@ in
       enable = true;
       settings = {
         main = {
-          # Instead of no padding; "center" spreads what's left over evenly.
+          # "center" spreads the leftover space evenly
           pad = "8x8 center";
         } // lib.optionalAttrs (font != null) {
-          # Instead of size 8; Ghostty's default size.
+          # Ghostty's default size
           font = "${font.name}:size=13";
         } // lib.optionalAttrs config.workstation.colors.enable {
-          # Only with colour themes, which write it: foot won't start if it's missing.
+          # foot won't start if it's missing
           include = colors;
         };
 
-        # tmux's new and close window (modules/tmux/home.nix). Plainly
-        # sent they'd arrive as Ctrl+T and Ctrl+W, so send them as CSI u codes
-        # ("t" and "w" with Ctrl+Shift), which tmux tells apart. foot already sends
-        # tmux's Ctrl+Enter, Ctrl+Shift+Enter and Ctrl+Escape that way.
+        # Sent as CSI u, so tmux can tell Ctrl+Shift+T/W from Ctrl+T/W.
         text-bindings = {
           "\\x1b[116;6u" = "Control+Shift+t";
           "\\x1b[119;6u" = "Control+Shift+w";
@@ -40,7 +34,7 @@ in
       };
     };
 
-    # foot can't reread it; windows opened afterwards take the new colours.
+    # foot can't reload; new windows get the colours
     workstation.colors.templates.foot = {
       template = ./colors.ini;
       target = colors;

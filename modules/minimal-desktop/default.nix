@@ -1,10 +1,8 @@
-# No display manager: log in on the TTY and run `sway` when you want a desktop.
 { config, lib, pkgs, ... }:
 
-let
-  swaymsg = lib.getExe' config.programs.sway.package "swaymsg";
-in
 {
+  imports = [ { home-manager.sharedModules = [ ./home.nix ]; } ];
+
   options.workstation = {
     minimal-desktop.enable = lib.mkEnableOption "sway, started from the TTY";
   };
@@ -12,7 +10,7 @@ in
   config = lib.mkIf config.workstation.minimal-desktop.enable {
     programs.sway = {
       enable = true;
-      extraPackages = [ pkgs.ghostty pkgs.swayidle pkgs.swaylock ];
+      extraPackages = [ pkgs.swayidle pkgs.swaylock ];
     };
 
     environment.etc."sway/config".text = ''
@@ -39,10 +37,10 @@ in
         bindsym $mod+${n} workspace ${n}
         bindsym $mod+Shift+${n} move container to workspace ${n}
       '') [ "1" "2" "3" "4" "5" ]}
-      # Lock after 10 minutes idle and before sleep.
+      # Lock after 10 minutes idle and before sleep
       exec swayidle -w timeout 600 '$lock' before-sleep '$lock'
 
-      # The colour theme's background (modules/colors), over the one above.
+      # The theme's background, over the one above
       include ~/.config/sway/theme
       include /etc/sway/config.d/*
     '';
@@ -54,26 +52,9 @@ in
       pulse.enable = true;
     };
 
-    # Super+Return runs `foot tmux-session`.
     workstation = {
       foot.enable = lib.mkDefault true;
       tmux.enable = lib.mkDefault true;
     };
-
-    home-manager.sharedModules = [ ({ config, ... }: {
-      # Writes the GTK settings that carry the host's icon pack and font
-      # (modules/theme). Without them GTK apps, e.g. virt-viewer in `vm`, have
-      # no icon theme and draw empty frames.
-      gtk.enable = lib.mkDefault true;
-
-      workstation.colors = {
-        enable = lib.mkDefault true;
-        templates.sway = {
-          template = ./sway-theme;
-          target = "${config.xdg.configHome}/sway/theme";
-          reload = "[ -z \"\${SWAYSOCK:-}\" ] || ${swaymsg} reload";
-        };
-      };
-    }) ];
   };
 }

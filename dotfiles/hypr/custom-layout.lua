@@ -1,15 +1,14 @@
--- Hyprland 0.56 Lua layout provider. Load with dofile() before selecting it.
--- Change these defaults to suit your monitor.
+-- Lua layout "master-scroll" for Hyprland 0.56+, loaded by hyprland.lua.
 local DEFAULT_COLUMNS = 1
 local MASTER_FRACTION = 0.7
 local ROWS = 3
 local MAX_COLUMNS = 12
--- Highlight at the edge facing additional windows. Use a Hyprland color string.
+-- Edge highlight facing more windows (a Hyprland colour string)
 local INDICATOR_COLOR = "rgb(ffbb33)"
 local TAG_UP = "master-scroll-more-above"
 local TAG_DOWN = "master-scroll-more-below"
 
--- Only IDs and numbers are retained; layout target objects are callback-scoped.
+-- Only ids and numbers are kept; layout targets only live during a callback.
 local workspaces = {}
 local handling_focus = false
 
@@ -21,9 +20,7 @@ end
 local active_border = border_color("general:col.active_border", "rgb(33ccff)")
 local inactive_border = border_color("general:col.inactive_border", "rgb(595959)")
 
--- The tagged rule is removed naturally when the tag is removed, revealing the
--- user's original per-window or global border rule. Use a vertical gradient
--- with several base-color stops to keep most of the side edges unchanged.
+-- A tagged border rule, gone with the tag. A vertical gradient keeps most of the sides unchanged.
 local function gradient(base, above)
     local colors = { base, base, base, base, base }
     colors[above and 1 or 5] = INDICATOR_COLOR
@@ -50,9 +47,7 @@ local function update_indicators(state, cols)
     state.indicators = desired
 end
 
--- Tag changes can update window rules and cause further compositor work; apply
--- them outside layout callbacks. Also clear stale tags after moves, floating,
--- or a workspace layout change (including after a config reload).
+-- Tags change window rules, so apply them outside layout callbacks, and clear stale ones.
 local function sync_indicators()
     for _, w in ipairs(hl.get_windows()) do
         local ws = w.workspace
@@ -92,7 +87,7 @@ local function state_for(ctx)
 end
 
 local function columns_for(ctx, state)
-    -- Keep native target order: Hyprland's swap/move operations still work.
+    -- Keep Hyprland's own target order, so its swap and move still work.
     local cols = {}
     local count = math.min(state.columns, math.max(0, #ctx.targets - 1))
     for i = 1, count do cols[i] = {} end
@@ -103,7 +98,7 @@ local function columns_for(ctx, state)
     return cols
 end
 
--- A nil position follows the center as columns are added or removed.
+-- nil follows the centre as columns come and go.
 local function master_slot(state, count)
     return math.max(0, math.min(count, state.master_slot or math.floor(count / 2)))
 end
@@ -203,7 +198,7 @@ end
 local function focus_target(target)
     local w = target and target.window
     if not w then return end
-    -- Guard against the window.active callback recursively invoking layout_msg.
+    -- window.active can call layout_msg again
     handling_focus = true
     local ok, err = pcall(function() hl.dispatch(hl.dsp.focus({ window = w })) end)
     handling_focus = false
@@ -215,8 +210,7 @@ hl.layout.register("master-scroll", {
         local state = state_for(ctx)
         if not state then return end
         local cols = columns_for(ctx, state)
-        -- A focus event can precede insertion of a new target. Reveal again
-        -- when the target order changes (also covers swaps and removals).
+        -- Focus can arrive before a new target is inserted; reveal again when the order changes.
         local ids = {}
         for _, target in ipairs(ctx.targets) do
             local w = target.window
@@ -236,7 +230,6 @@ hl.layout.register("master-scroll", {
         local cols = columns_for(ctx, state)
         local cmd, arg = msg:match("^%s*(%S+)%s*(.-)%s*$")
         if cmd == "refresh" then
-            -- Mouse resize updates state before requesting a fresh placement.
         elseif cmd == "reveal" then
             reveal(state, cols, arg)
         elseif cmd == "columns" then
@@ -267,8 +260,7 @@ hl.layout.register("master-scroll", {
             local master = ctx.targets[1] and ctx.targets[1].window
             local selected = c and cols[c][row].window
             if selected and master then
-                -- Swapping the real targets preserves Hyprland's native order,
-                -- focus and window ownership; the old master takes this slot.
+                -- Swap real targets to keep Hyprland's order; the old master takes this slot.
                 hl.dispatch(hl.dsp.window.swap({ window = selected, target = master }))
             end
         elseif cmd == "up" or cmd == "down" then
@@ -281,7 +273,7 @@ hl.layout.register("master-scroll", {
             local w = target and target.window
             if w then
                 reveal(state, cols, w.stable_id)
-                -- Position first so focus cannot land on a parked window.
+                -- Position first, so focus can't land on a parked window.
                 place(ctx, state, cols)
                 focus_target(target)
             end
@@ -292,17 +284,15 @@ hl.layout.register("master-scroll", {
     end,
 })
 
--- External focus changes (including newly opened windows) bring a parked row
--- into view. Each workspace has its own column count and scroll offsets.
+-- Focus changes from outside (new windows too) bring a parked row into view.
 hl.on("window.active", function(w)
     if handling_focus or not w or not w.workspace then return end
     if w.workspace.tiled_layout ~= "lua:master-scroll" then return end
     hl.dispatch(hl.dsp.layout("reveal " .. w.stable_id))
 end)
 
--- Hyprland's Lua layout adapter does not forward tiled resize callbacks. These
--- non-consuming bindings observe the existing Super+mouse drag/resize binds and
--- provide layout-specific resizing and drop-to-master without replacing them.
+-- Hyprland doesn't pass tiled resizes to Lua layouts, so these binds watch Super+drag
+-- for resizing and drop-to-master without replacing them.
 local mouse_resize, mouse_move
 
 local function contains(box, p)
@@ -321,7 +311,7 @@ local function mouse_start()
     local state = workspaces[ws.addressable_name]
     local snap = state and state.snapshot
     if not snap then return end
-    -- Don't intercept a tiled window underneath a floating window.
+    -- Not for a tiled window under a floating one
     for _, w in ipairs(hl.get_windows()) do
         if w.floating and w.workspace and w.workspace.addressable_name == ws.addressable_name and w.at and w.size
             and contains({ x = w.at.x, y = w.at.y, w = w.size.x, h = w.size.y }, p) then return end
@@ -366,8 +356,7 @@ local function end_move()
             end
         end
     end
-    -- Hyprland reinserts a dragged tiled target at the end of the Lua layout;
-    -- restore the original master before applying its new position.
+    -- Hyprland moves a dragged target to the end; restore the master first.
     if moved ~= master then
         hl.dispatch(hl.dsp.window.swap({ window = moved, target = master }))
     end
@@ -378,7 +367,6 @@ local function prepare_resize(drag)
     mouse_resize = drag
     if not drag then return end
     drag.initial_fraction = drag.state.master_fraction
-    -- Move the nearest horizontal divider between two visible stack rows.
     for _, col in ipairs(drag.snapshot.columns) do
         for i, row in ipairs(col) do
             if row.id == drag.id and #col > 1 and drag.resize_y ~= false then
@@ -398,8 +386,7 @@ local function begin_resize()
     prepare_resize(drag)
 end
 
--- Match Hyprland's border grab area against the actual window geometry, not
--- the larger logical tile. A normal click inside a client must never resize.
+-- Grab area from the window itself, not its tile, so a click inside never resizes.
 local function begin_edge_resize()
     if not hl.get_config("general:resize_on_border") then return end
     local p, ws = hl.get_cursor_pos(), workspace_under_cursor()

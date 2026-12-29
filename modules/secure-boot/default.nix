@@ -1,7 +1,4 @@
-# Secure Boot with Lanzaboote, which signs the kernel and boot loader.
-#
-# The first boot creates the keys and puts them on the ESP. Once the firmware is
-# in Setup Mode, the next boot enrolls them. See "Secure Boot" in README.md.
+# Secure Boot with Lanzaboote. See "Secure Boot" in README.md for enrolling the keys.
 { config, lib, pkgs, ... }:
 
 {
@@ -14,13 +11,13 @@
       enable = true;
       pkiBundle = "/var/lib/sbctl";
       autoGenerateKeys.enable = true;
-      # Also enrolls Microsoft's keys, which device firmware may be signed with.
+      # Microsoft's keys too, which firmware may be signed with
       autoEnrollKeys.enable = true;
     };
 
-    # Lanzaboote takes the place of systemd-boot but reads these two settings.
+    # Lanzaboote replaces systemd-boot but reads these
     boot.loader.systemd-boot = {
-      editor = false; # otherwise anyone at the keyboard can edit the kernel command line
+      editor = false; # else anyone at the keyboard can edit the kernel command line
       configurationLimit = 10;
     };
 

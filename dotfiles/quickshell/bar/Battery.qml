@@ -4,13 +4,12 @@ import "../common"
 
 Row {
     id: root
-    readonly property int charging: UPower.displayDevice?.state // 1 means charging 2 means discharging
+    readonly property int charging: UPower.displayDevice?.state // 1 charging, 2 discharging
     readonly property real percent: (UPower.displayDevice?.percentage ?? 0) * 100
     readonly property int filled: Math.min(10, Math.floor(percent / 10) + 1)
     readonly property color fillColor: charging == 1 ? Theme.primaryContainer : percent < 20 ? Theme.error : percent < 40 ? Theme.warning : Theme.primaryContainer
     
-    // Lean as far as a window's corner cut is long (see Theme.barSlantOffset).
-    // The padding cancels the slants spilling offset/2 past the row; Bar.qml places the row.
+    // Leans like the bar's slants; the padding cancels their offset/2 spill.
     readonly property real slantOffset: Theme.barSlantOffset
     rightPadding: slantOffset / 2
 

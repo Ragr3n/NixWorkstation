@@ -1,16 +1,5 @@
-# Secrets with sops-nix, decrypted at boot into /run/secrets/<name>. They're
-# encrypted only for post-quantum keys: age's hybrid ML-KEM-768 + X25519
-# (age1pq1… public keys), which stays safe as long as either one holds.
-#
-# Each host makes its own key, /var/lib/sops-nix/key.txt, on its first rebuild
-# with this on, and publishes the public half as key.pub. Each person who edits
-# secrets keeps their key in ~/.config/sops/age/keys.txt and its public key in
-# secrets/keys/<user>.pub. `n-secrets` saves this host's public key to
-# hosts/<name>/age.pub, writes .sops.yaml, and opens secrets/<host>.json; every
-# string in it becomes a secret. See README.md.
-#
-# Every rebuild checks the host's secrets file: only post-quantum age keys may
-# open it, and no other kind (PGP, cloud key services).
+# sops-nix secrets, decrypted at boot into /run/secrets/<name>, for post-quantum age keys only
+# (age1pq1…, ML-KEM-768 + X25519). Each host makes its key on its first rebuild; see README.md.
 { config, lib, pkgs, ... }:
 
 let
@@ -20,22 +9,18 @@ let
   keyFile = "/var/lib/sops-nix/key.txt";
 
   postQuantum = key: lib.hasPrefix "age1pq1" key;
-  # Empty counts as not saved yet: `age-keygen -y … > age.pub` makes the file
-  # even when it fails.
+  # Empty counts as missing: `age-keygen -y > age.pub` makes the file even when it fails.
   pubText = if builtins.pathExists pubFile then lib.trim (builtins.readFile pubFile) else "";
   pub = if pubText == "" then null else pubText;
 
   contents = if builtins.pathExists file then builtins.fromJSON (builtins.readFile file) else null;
 
-  # The file's sops section names every key that can open it.
   meta = if contents == null then null else contents.sops or { };
   recipients = map (k: k.recipient) (meta.age or [ ]);
   otherKinds = builtins.filter (kind: (meta.${kind} or null) != null && meta.${kind} != [ ])
     [ "pgp" "kms" "gcp_kms" "azure_kv" "hc_vault" ];
 
-  # The secrets' names are plain text; only values are encrypted, each marked
-  # with its type, as in ENC[AES256_GCM,data:…,type:str]. sops-nix can only
-  # hand out strings, reached through objects ("a/b" for {"a":{"b":…}}).
+  # Only values are encrypted, marked with their type. sops-nix only hands out strings.
   entries = prefix: value:
     if builtins.isAttrs value then
       lib.concatLists (lib.mapAttrsToList (name: entries "${prefix}${name}/") value)
@@ -54,18 +39,16 @@ in
   config = lib.mkIf config.workstation.secrets.enable {
     sops = {
       defaultSopsFile = lib.mkIf (contents != null) file;
-      defaultSopsFormat = "json"; # instead of YAML, so Nix can read it
+      defaultSopsFormat = "json"; # so Nix can read it
       age = {
         inherit keyFile;
-        # Made with age-keygen, which makes post-quantum keys (assertion below).
         generateKey = true;
-        # Instead of the SSH host keys whenever SSH is on: they're X25519 only.
+        # Instead of the SSH host keys, which are X25519 only.
         sshKeyPaths = [ ];
       };
       gnupg.sshKeyPaths = [ ];
 
-      # Every string in the file, readable by root at /run/secrets/<name>. Set
-      # sops.secrets.<name> in the host for another owner or path.
+      # Every string in the file, readable by root.
       secrets = lib.listToAttrs (map (e: lib.nameValuePair e.name { }) usable);
     };
 
@@ -74,16 +57,13 @@ in
 
     environment.systemPackages = [ pkgs.sops pkgs.age ];
 
-    # sops-nix only makes the key once a secret is declared, but a secret needs
-    # the key first; this makes it on the first rebuild either way, with the
-    # command sops-nix uses, so whichever runs first, the other leaves it. The
-    # public half goes next to it, readable by `n-secrets` without sudo;
-    # the key itself stays readable by root only.
+    # sops-nix only makes the key once a secret exists, so make it here on the first rebuild.
+    # The public half is world-readable, for `n-secrets`.
     system.activationScripts.sops-host-key = lib.stringAfter [ "specialfs" ] ''
       if [ ! -f ${keyFile} ]; then
         echo "making this host's secrets key, ${keyFile}"
         mkdir -p ${dirOf keyFile}
-        ${pkgs.age}/bin/age-keygen -o ${keyFile} 2>/dev/null # 0600, post-quantum
+        ${pkgs.age}/bin/age-keygen -o ${keyFile} 2>/dev/null
       fi
       chmod 755 ${dirOf keyFile}
       ${pkgs.age}/bin/age-keygen -y ${keyFile} > ${dirOf keyFile}/key.pub.tmp

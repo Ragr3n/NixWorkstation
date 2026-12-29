@@ -6,7 +6,7 @@ import Quickshell.Io
 
 Singleton {
     id: root
-    // Colours are in Colors.qml, which the colour theme writes (modules/colors).
+    // Colors.qml is written by `theme`.
     readonly property color surface: Colors.surface
     readonly property color surfaceText: Colors.surfaceText
     readonly property color surfaceVariant: Colors.surfaceVariant
@@ -29,47 +29,36 @@ Singleton {
     readonly property int partWidth: 24
     readonly property int fontSize: 13
 
-    // Generic names, which fontconfig resolves to the fonts set in workstation.theme
-    // (modules/theme). The glyphs need that monospace font to be a Nerd Font.
+    // fontconfig resolves these to workstation.theme's fonts; the glyphs need a Nerd Font.
     readonly property string fontFamily: "sans-serif"
     readonly property string iconFont: "monospace"
     readonly property int iconSize: 14
 
-    // Window border and outer gap as Hyprland draws them, so shell surfaces can match app
-    // windows. Read from hyprctl at startup and again whenever Hyprland reloads its config;
-    // these defaults show until the answer arrives.
+    // Hyprland's border and gaps, read from hyprctl at startup and on config reload.
     property int windowBorder: 1
     property int windowRounding: 20
     property real windowRoundingPower: 1
-    // gaps_out per side. A tiled window's border starts this far from the screen edge (or
-    // from a bar's reserved space), so a surface whose border is drawn inside it uses these
-    // as its margins.
+    // gaps_out per side: where a tiled window's border starts
     property int windowGapTop: 6
     property int windowGapRight: 6
     property int windowGapBottom: 6
     property int windowGapLeft: 6
-    // Radius to give RoundedRect so its corner matches a Hyprland window's. Hyprland's
-    // corner is `rounding` big only at power 2; it scales with the power, so it is half
-    // as big at power 1 and 1.5x at power 3 (measured from screenshots on Hyprland 0.57).
-    // This is for the border's outer edge, which is what shell surfaces line up with: Hyprland
-    // grows the outer corner by the border width, minus a correction below power 2.
+    // RoundedRect radius matching a Hyprland window's outer corner, which scales with
+    // rounding_power (half at 1, 1.5x at 3; measured on 0.57).
     readonly property real windowRadius: (windowRounding + windowBorder
         - windowBorder * (Math.SQRT2 - 1) * Math.max(2 - windowRoundingPower, 0)) * windowRoundingPower / 2
 
     readonly property int barHeight: 25
     readonly property int barSlantHeight: partHeight
-    // How far the bar's slants lean sideways over their height. Leaning exactly as far as a
-    // window's corner cut is long means the outermost slant's top corner sits on the window's
-    // outer edge and its bottom corner straight above where the corner cut starts.
+    // The slants lean as far as a window's corner cut is long, so they line up with it.
     readonly property real barSlantOffset: windowRadius
-    // Sideways lean per pixel down, for giving other shapes the bar's slant angle
+    // Sideways lean per pixel down
     readonly property real barSlantSlope: barSlantOffset / barSlantHeight
-    // The bar's end widgets sit as far from the screen edge as the windows' outer edge
+    // End widgets sit as far from the edge as the windows' outer edge
     readonly property real barEndInsetLeft: windowGapLeft
     readonly property real barEndInsetRight: windowGapRight
 
-    // `qs ipc call theme refresh` re-reads Hyprland's settings, e.g. after a `hyprctl` change
-    // that doesn't reload the config
+    // `qs ipc call theme refresh` re-reads Hyprland's settings
     IpcHandler {
         target: "theme"
         function refresh(): void { hyprOptions.running = true; }
@@ -110,7 +99,6 @@ Singleton {
         }
     }
 
-    // The theme's wallpaper (`theme <name>`), from dotfiles/quickshell/wallpapers/,
-    // which git ignores. Empty when the theme has none or its file is missing.
+    // The theme's wallpaper; empty when there's none.
     readonly property string backgroundImage: Colors.wallpaper ?? ""
 }

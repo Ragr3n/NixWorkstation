@@ -1,20 +1,12 @@
--- This is an example Hyprland Lua config file.
--- Refer to the wiki for more information.
--- https://wiki.hypr.land/Configuring/Start/
+-- Hyprland config. Wiki: https://wiki.hypr.land/Configuring/Start/
 
--- Please note not all available settings / options are set here.
--- For a full list, see the wiki
-
--- You can (and should!!) split this configuration into multiple files
--- Create your files separately and then require them like this:
+-- colors.lua is written by `theme`.
 local configHome = os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")
 package.path = configHome .. "/hypr/?.lua;" .. package.path
  require("colors")
-------------------
----- MONITORS ----
-------------------
 
--- See https://wiki.hypr.land/Configuring/Basics/Monitors/
+-- Monitors
+
 hl.monitor({
     output   = "",
     mode     = "preferred",
@@ -40,98 +32,47 @@ hl.monitor({
     scale    = "1",
 })
 
----------------------
----- MY PROGRAMS ----
----------------------
+-- Programs
 
--- Set programs that you use
 local terminal    = "foot"
 local fileManager = "nautilus"
---local menu        = "ignis toggle-window ignis_LAUNCHER"
---local menu        = "dms ipc call spotlight toggle"
 local menu          = "qs ipc call launcher toggle"
 
 local browser = "firefox"
 local browser_private = "firefox --private-window"
 local editor = "code"
 
--------------------
----- AUTOSTART ----
--------------------
+-- Autostart
 
--- See https://wiki.hypr.land/Configuring/Basics/Autostart/
-
--- Autostart necessary processes (like notifications daemons, status bars, etc.)
--- Or execute your favorite apps at launch like this:
---
-hl.on("hyprland.start", function () 
+hl.on("hyprland.start", function ()
     hl.exec_cmd("systemctl --user start hypridle")
     hl.exec_cmd("bitwarden")
     hl.exec_cmd("qs")
 end)
 
-
--------------------------------
----- ENVIRONMENT VARIABLES ----
--------------------------------
-
--- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Environment-variables/
+-- Environment (the cursor theme comes from modules/hyprland/home.nix)
 
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
--- The cursor theme (XCURSOR_THEME) is set by Home Manager in
--- modules/hyprland/home.nix.
--- hl.env("GTK_THEME", "adw-gtk3-dark")
--- hl.env("GTK_APPLICATION_PREFER_DARK_THEME", "1")
--- hl.env("GDK_SCALE", "1")
 hl.env("GDK_BACKEND", "wayland,x11,*")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 hl.env("SDL_VIDEODRIVER", "wayland")
 hl.env("CLUTTER_BACKEND", "wayland")
--- hl.env("QT_STYLE_OVERRIDE", "kvantum")
--- hl.env("SDL_VIDEODRIVER", "wayland")
 hl.env("MOZ_ENABLE_WAYLAND", "1")
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "wayland")
 hl.env("OZONE_PLATFORM", "wayland")
 hl.env("CHROMIUM_FLAGS", "--enable-features=UseOzonePlatform --ozone-platform=wayland --gtk-version=4")
--- hl.env("XDG_DATA_DIRS", "$XDG_DATA_DIRS:$HOME/.nix-profile/share:/nix/var/nix/profiles/default/share:/usr/share:/var/lib/flatpak/exports/share:$HOME/.local/share/flatpak/exports/share")
--- hl.env("XCOMPOSEFILE", "~/.XCompose")
--- hl.env("EDITOR", "code")
--- hl.env("CLUTTER_BACKEND", "wayland")
 hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
 hl.env("XDG_SESSION_TYPE", "wayland")
 hl.env("XDG_SESSION_DESKTOP", "Hyprland")
---hl.env("GTK_THEME", "Hyprland")
 
 hl.env("QT_AUTO_SCREEN_SCALE_FACTOR", "1")
 hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
---hl.env("QT_QPA_PLATFORMTHEME", "qt5ct")
 hl.env("QT_QPA_PLATFORMTHEME", "gtk3")
 hl.env("QT_QPA_PLATFORMTHEME_QT6", "gtk3")
------------------------
------ PERMISSIONS -----
------------------------
 
--- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Permissions/
--- Please note permission changes here require a Hyprland restart and are not applied on-the-fly
--- for security reasons
+-- Look and feel
 
--- hl.config({
---   ecosystem = {
---     enforce_permissions = true,
---   },
--- })
-
--- hl.permission("/usr/(bin|local/bin)/grim", "screencopy", "allow")
--- hl.permission("/usr/(lib|libexec|lib64)/xdg-desktop-portal-hyprland", "screencopy", "allow")
--- hl.permission("/usr/(bin|local/bin)/hyprpm", "plugin", "allow")
-
-
------------------------
----- LOOK AND FEEL ----
------------------------
-
--- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 hl.config({
     general = {
         gaps_in  = 3,
@@ -144,20 +85,14 @@ hl.config({
             inactive_border = "rgba("..primary_container.."BB)",
         },
 
-        -- Set to true to enable resizing windows by clicking and dragging on borders and gaps
         resize_on_border = true,
-
-        -- Please see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Tearing/ before you turn this on
         allow_tearing = false,
-
-        --layout = "master",
     },
 
     decoration = {
         rounding       = 30,
         rounding_power = 1,
 
-        -- Change transparency of focused and unfocused windows
         active_opacity   = 1.0,
         inactive_opacity = 1.0,
 
@@ -203,33 +138,14 @@ hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.39, bezier = "a
 hl.animation({ leaf = "workspaces", enabled = false })
 hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3, bezier = "easeOutQuint", style = "slidevert" })
 
+-- Layouts
 
--- Ref https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/
--- "Smart gaps" / "No gaps when only"
--- uncomment all if you wish to use that.
--- hl.workspace_rule({ workspace = "w[tv1]", gaps_out = 0, gaps_in = 0 })
--- hl.workspace_rule({ workspace = "f[1]",   gaps_out = 0, gaps_in = 0 })
--- hl.window_rule({
---     name  = "no-gaps-wtv1",
---     match = { float = false, workspace = "w[tv1]" },
---     border_size = 0,
---     rounding    = 0,
--- })
--- hl.window_rule({
---     name  = "no-gaps-f1",
---     match = { float = false, workspace = "f[1]" },
---     border_size = 0,
---     rounding    = 0,
--- })
-
--- See https://wiki.hypr.land/Configuring/Layouts/Dwindle-Layout/ for more
 hl.config({
     dwindle = {
-        preserve_split = true, -- You probably want this
+        preserve_split = true,
     },
 })
 
--- See https://wiki.hypr.land/Configuring/Layouts/Master-Layout/ for more
 hl.config({
     master = {
         new_status = "slave",
@@ -240,29 +156,18 @@ hl.config({
 })
 dofile(os.getenv("HOME") .. "/.config/hypr/custom-layout.lua")
 hl.config({ general = { layout = "lua:master-scroll" } })
--- See https://wiki.hypr.land/Configuring/Layouts/Scrolling-Layout/ for more
--- hl.config({
---     scrolling = {
---         fullscreen_on_one_column = true,
---     },
--- })
 
-----------------
-----  MISC  ----
-----------------
+-- Misc
 
 hl.config({
     misc = {
-        force_default_wallpaper = 0,    -- Set to 0 or 1 to disable the anime mascot wallpapers
-        disable_hyprland_logo   = true, -- If true disables the random hyprland logo / anime girl background. :(
-        focus_on_activate = true, -- Focus windows when they are activated (e.g. by clicking on them or via a rule)
+        force_default_wallpaper = 0,
+        disable_hyprland_logo   = true,
+        focus_on_activate = true,
     },
 })
 
-
----------------
----- INPUT ----
----------------
+-- Input
 
 hl.config({
     input = {
@@ -274,7 +179,7 @@ hl.config({
 
         follow_mouse = 1,
 
-        sensitivity = 0, -- -1.0 - 1.0, 0 means no modification.
+        sensitivity = 0,
 
         touchpad = {
             natural_scroll = false,
@@ -288,25 +193,18 @@ hl.gesture({
     action = "workspace"
 })
 
--- Example per-device config
--- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Devices/ for more
 hl.device({
     name        = "epic-mouse-v1",
     sensitivity = -0.5,
 })
 
+-- Keybindings
 
----------------------
----- KEYBINDINGS ----
----------------------
+local mainMod = "SUPER"
 
-local mainMod = "SUPER" -- Sets "Windows" key as main modifier
-
--- Example binds, see https://wiki.hypr.land/Configuring/Basics/Binds/ for more
--- tmux-session (modules/tmux/home.nix) reattaches a detached session or starts one.
+-- tmux-session (modules/tmux) reattaches a detached session or starts one.
 hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(terminal .. " tmux-session"))
 local closeWindowBind = hl.bind(mainMod .. " + Q", hl.dsp.window.close())
--- closeWindowBind:set_enabled(false)
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(terminal .. " bluetui"))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd(terminal .. " nmtui"))
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd(terminal .. " wiremix"))
@@ -314,59 +212,41 @@ hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
-hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
+hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(browser_private))
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("hyprlock"))
 hl.bind(mainMod .. " + C", hl.dsp.exec_cmd(editor))
 hl.bind(mainMod .. " + ALT + 1", function()
                  hl.timer(function()
-                   --hl.dispatch(hl.dsp.dpms({ action = "toggle", monitor = "eDP-1" }))
-                   hl.dispatch(hl.monitor({ output = "eDP-1", disabled = true })) 
+                   hl.dispatch(hl.monitor({ output = "eDP-1", disabled = true }))
                  end, {timeout = 500, type = "oneshot"})
                end)
 hl.bind(mainMod .. " + ALT + 2", hl.dsp.exec_cmd("hyprctl reload"))
 hl.bind(mainMod .. " + ALT + 0", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
 hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen_state({ internal=0, client=2, action="toggle" }))
---hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen_state({ internal=1, client=2, action="toggle" }))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ action = "toggle" }))
--- Move focus with mainMod + arrow keys
---hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
---hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
---hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }))
---hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }))
 
--- Switch to a submap called `passthrough`.
+-- Super+F1 passes every key to the focused window until pressed again.
 hl.bind(mainMod .. " + F1", hl.dsp.submap("passthrough"))
 
--- Start a submap called "passthrough".
 hl.define_submap("passthrough", function()
 
-    -- Use `reset` to go back to the global submap
     hl.bind(mainMod .. " + F1", hl.dsp.submap("reset"))
 
 end)
--- Switch workspaces with mainMod + [0-9]
--- Move active window to a workspace with mainMod + SHIFT + [0-9]
 for i = 1, 10 do
-    local key = i % 10 -- 10 maps to key 0
+    local key = i % 10 -- 10 is key 0
     hl.bind(mainMod .. " + " .. key,             hl.dsp.focus(({workspace = i, on_current_monitor = true})))
     hl.bind(mainMod .. " + SHIFT + " .. key,     hl.dsp.window.move({ workspace = i }))
 end
 
--- Example special workspace (scratchpad)
 hl.bind(mainMod .. " + S",         hl.dsp.exec_cmd("hyprshot -m region"))
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("hyprshot -m window"))
 
--- Scroll through existing workspaces with mainMod + scroll
---hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
---hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
-
--- Move/resize windows with mainMod + LMB/RMB and dragging
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
--- Laptop multimedia keys for volume and LCD brightness
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true })
 hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true, repeating = true })
@@ -374,12 +254,11 @@ hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_S
 hl.bind("XF86MonBrightnessUp",  hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"),                  { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"),                  { locked = true, repeating = true })
 
--- Requires playerctl
 hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = true })
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
--- Replace any existing bindings using these same keys.
+-- Navigation in custom-layout.lua's master-scroll layout.
 hl.bind("SUPER + up",   hl.dsp.layout("up"),   { repeating = true })
 hl.bind("SUPER + down", hl.dsp.layout("down"), { repeating = true })
 hl.bind("SUPER + left",  hl.dsp.focus({ direction = "left" }))
@@ -387,30 +266,21 @@ hl.bind("SUPER + right", hl.dsp.focus({ direction = "right" }))
 hl.bind("SUPER + SHIFT + Return", hl.dsp.layout("promote"))
 hl.bind("SUPER + CTRL + left",  hl.dsp.layout("master prev"))
 hl.bind("SUPER + CTRL + right", hl.dsp.layout("master next"))
--- Optional mouse-wheel navigation within the focused column:
 hl.bind("SUPER + mouse_up",   hl.dsp.layout("up"))
 hl.bind("SUPER + mouse_down", hl.dsp.layout("down"))
 
---------------------------------
----- WINDOWS AND WORKSPACES ----
---------------------------------
-
--- See https://wiki.hypr.land/Configuring/Basics/Window-Rules/
--- and https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/
-
--- Example window rules that are useful
+-- Window rules
 
 local suppressMaximizeRule = hl.window_rule({
-    -- Ignore maximize requests from all apps. You'll probably like this.
+    -- Ignore apps asking to maximize.
     name  = "suppress-maximize-events",
     match = { class = ".*" },
 
     suppress_event = "maximize",
 })
--- suppressMaximizeRule:set_enabled(false)
 
 hl.window_rule({
-    -- Fix some dragging issues with XWayland
+    -- Fixes dragging in some XWayland apps.
     name  = "fix-xwayland-drags",
     match = {
         class      = "^$",
@@ -424,15 +294,6 @@ hl.window_rule({
     no_focus = true,
 })
 
--- Layer rules also return a handle.
--- local overlayLayerRule = hl.layer_rule({
---     name  = "no-anim-overlay",
---     match = { namespace = "^my-overlay$" },
---     no_anim = true,
--- })
--- overlayLayerRule:set_enabled(false)
-
--- Hyprland-run windowrule
 hl.window_rule({
     name  = "move-hyprland-run",
     match = { class = "hyprland-run" },
@@ -467,31 +328,3 @@ hl.window_rule({
 
     float = true,
 })
--- hl.on("monitor.focused", function(w)
---   hl.notification.create({ text = "Monitor focused: " .. w.description, timeout = 5000, icon = "ok" })
---   --hl.notification.create({ text =  hl.get_workspaces(), timeout = 5000, icon = "ok" })
-    
---     hl.get_workspace(selector)
---     hl.get_active_workspace()
--- end)
--- hl.on("workspace.active", function(w)
---   hl.notification.create({ text = "Monitor focused: " .. dump(hl.get_workspaces()), timeout = 5000, icon = "ok" })
---   --hl.notification.create({ text =  hl.get_workspaces(), timeout = 5000, icon = "ok" })
-    
---     hl.get_workspace(selector)
---     hl.get_active_workspace()
--- end)
-
--- --hl.monitor({ output = "name", disabled = true })
--- function dump(o)
---    if type(o) == 'table' then
---       local s = '{ '
---       for k,v in pairs(o) do
---          s = s .. '['..k..'] = ' .. dump(v) .. ','
---       end
---       return s .. '} '
---    else
---       return tostring(o)
---    end
--- end
-

@@ -27,7 +27,7 @@ in
           content = {
             type = "luks";
             name = "cryptroot";
-            # No key file, so disko asks for the passphrase.
+            # No key file: disko asks for the passphrase
             settings.allowDiscards = true; # TRIM; reveals which blocks are unused
             content = {
               type = "btrfs";

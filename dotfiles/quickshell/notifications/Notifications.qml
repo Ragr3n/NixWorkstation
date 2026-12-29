@@ -4,12 +4,11 @@ import Quickshell.Services.Notifications
 import Quickshell.Wayland
 import "../common"
 
-// Notification daemon plus popups stacked in the top-right corner under the bar.
-// Click a card to run its default action (or just dismiss it); hovering pauses the timeout.
+// Notification popups under the bar, top right. Click runs the default action; hover pauses.
 Scope {
     id: root
 
-    // Popups show for this long when the app doesn't ask for a timeout
+    // When the app sets no timeout
     readonly property int defaultTimeout: 6000
 
     NotificationServer {
@@ -35,8 +34,7 @@ Scope {
         implicitHeight: Math.max(1, list.implicitHeight)
         exclusiveZone: 0
         color: "transparent"
-        // Always mapped: once hidden, the window came back blank when shown again.
-        // With no cards it is 1px tall, and only the cards take clicks.
+        // Always mapped, as a re-shown window came back blank; 1px tall when empty.
         visible: true
         mask: Region { item: list }
         WlrLayershell.layer: WlrLayer.Overlay
@@ -48,7 +46,6 @@ Scope {
             spacing: 8
 
             Repeater {
-                // Newest on top
                 model: [...server.trackedNotifications.values].reverse()
 
                 Item {
@@ -71,7 +68,6 @@ Scope {
                     width: list.width
                     height: content.implicitHeight + 24
 
-                    // Slide in from the right
                     x: list.width
                     Component.onCompleted: x = 0
                     Behavior on x { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
@@ -85,7 +81,6 @@ Scope {
                         roundingPower: Theme.windowRoundingPower
                     }
 
-                    // Critical notifications stay until dismissed
                     Timer {
                         running: !card.critical && !cardHover.hovered && card.modelData.expireTimeout !== 0
                         interval: card.modelData.expireTimeout > 0 ? card.modelData.expireTimeout : root.defaultTimeout

@@ -1,10 +1,8 @@
-# System side of VS Code: allows its unfree packages and turns on home.nix for
-# every user.
+# VS Code: allows its unfree packages and turns on home.nix for every user.
 { config, lib, ... }:
 
 {
-  # The Home Manager side, loaded for every user. It does nothing until it is
-  # turned on, below.
+  # Home Manager side; does nothing until turned on below
   imports = [ { home-manager.sharedModules = [ ./home.nix ]; } ];
 
   options.workstation = {

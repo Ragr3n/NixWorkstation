@@ -1,4 +1,4 @@
-# Home Manager settings every user gets, whatever the host enables.
+# Home Manager settings for every user.
 {
   programs.bash.enable = true;
 }

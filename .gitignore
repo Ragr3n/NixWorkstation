@@ -2,13 +2,13 @@
 result
 result-*
 
-# Written by the colour theme (modules/colors): `theme <name>`
+# Written by `theme`
 dotfiles/hypr/colors.lua
 dotfiles/quickshell/common/Colors.qml
 dotfiles/firefox/colors.css
 
-# Wallpapers: copied in by hand, kept out of git
+# Wallpapers, copied in by hand
 dotfiles/quickshell/wallpapers/
 
-# nixmoxer credentials for the Proxmox API; keep them in ~/.config/nixmoxer.conf
+# nixmoxer credentials; keep them in secrets/people.json
 nixmoxer.conf

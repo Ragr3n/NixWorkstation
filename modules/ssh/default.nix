@@ -1,5 +1,4 @@
-# Logins over SSH, with keys only, for the public keys each user lists in
-# hosts/<name>/default.nix:
+# SSH logins with keys only, for the keys each user lists in the host:
 #   workstation.users.alice.sshKeys = [ "ssh-ed25519 AAAA… alice@laptop" ];
 { config, lib, ... }:
 
@@ -20,11 +19,10 @@
   };
 
   config = lib.mkIf config.workstation.ssh.enable {
-    # Opens port 22 in the firewall.
     services.openssh = {
       enable = true;
       settings = {
-        # Stricter than the defaults: keys only, and no root login at all.
+        # Stricter than the defaults
         PasswordAuthentication = false;
         KbdInteractiveAuthentication = false;
         PermitRootLogin = "no";

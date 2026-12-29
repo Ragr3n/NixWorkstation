@@ -1,6 +1,4 @@
-# Ghostty: the theme's monospace font (modules/theme), the colour theme
-# (modules/colors), some padding, and keys for tmux. The colours are a
-# template, colors, that the config loads. Enabled by default.nix.
+# Ghostty with the theme's font and colours, and keys passed on to tmux.
 { config, lib, osConfig, pkgs, ... }:
 
 let
@@ -22,29 +20,25 @@ in
       window-padding-y = 8
       window-padding-balance = true
 
-      # Ghostty takes these for its own tabs and splits. "performable:" makes it
-      # pass them on, to tmux (modules/tmux/home.nix), when it has none.
+      # "performable:" passes these on to tmux when Ghostty has nothing to do with them.
       ${lib.concatMapStrings (n: "keybind = performable:alt+${n}=goto_tab:${n}\n")
         [ "1" "2" "3" "4" "5" "6" "7" "8" ]}keybind = performable:alt+9=last_tab
       ${lib.concatMapStrings (d: "keybind = performable:ctrl+alt+arrow_${d}=goto_split:${d}\n")
         [ "up" "down" "left" "right" ]}
-      # Ghostty's new and close tab, given to tmux's windows instead. Plainly sent
-      # they'd arrive as Ctrl+T and Ctrl+W, so send them as CSI u codes ("t" and
-      # "w" with Ctrl+Shift), which tmux tells apart.
+      # Sent as CSI u, so tmux can tell Ctrl+Shift+T/W from Ctrl+T/W.
       keybind = ctrl+shift+t=csi:116;6u
       keybind = ctrl+shift+w=csi:119;6u
-      # Fullscreen and split zoom, given to tmux's pane splits instead; plainly
-      # they'd arrive as Enter. Hyprland can still make a window fullscreen.
+      # For tmux's splits; plainly they'd arrive as Enter.
       keybind = ctrl+enter=csi:13;5u
       keybind = ctrl+shift+enter=csi:13;6u
       # For tmux's close pane; plainly it'd arrive as Escape.
       keybind = ctrl+escape=csi:27;5u
 
-      # "?": no error before the colour theme has written it.
+      # "?": no error before `theme` has written it
       config-file = ?colors
     '';
 
-    # SIGUSR2 makes Ghostty reload its config.
+    # SIGUSR2 reloads the config
     workstation.colors.templates.ghostty = {
       template = ./colors;
       target = "${config.xdg.configHome}/ghostty/colors";

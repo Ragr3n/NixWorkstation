@@ -141,9 +141,8 @@ PanelWindow {
 
                 required property var modelData
                 required property int index
-                // width: list.width
                 readonly property int distance: Math.abs(row.index - list.currentIndex)
-                // Full inset on selected, half on neighbours, none further away.
+                // Full inset when selected, half on neighbours
                 readonly property real inset: distance === 0 ? 1 : distance === 1 ? 0.5 : 0
                 width: list.width - inset * rowHeight / 1.2
                 Behavior on width {
@@ -169,9 +168,7 @@ PanelWindow {
                         color:  row.ListView.isCurrentItem ? Theme.primary : Theme.surface
                         borderColor: Theme.primaryContainer
                         borderWidth: Theme.windowBorder
-                        //strokeWidth: 3
-                        //fillColor: "transparent"
-                        // Window-sized corners, leaning at the bar's slant angle
+                        // Window-sized corners at the bar's slant angle
                         radiusY: Theme.windowRadius
                         radiusX: Theme.windowRadius * Theme.barSlantSlope
                         roundingPower: Theme.windowRoundingPower
@@ -195,21 +192,6 @@ PanelWindow {
                         }
                     }
 
-                    // Rectangle {
-                    //     anchors.left: icon.right 
-                    //     anchors.right: parent.right
-                    //     height: parent.height
-                    //     color: "transparent"
-                    //     ThemedText {
-                    //         anchors.verticalCenter: parent.verticalCenter
-                    //         anchors.left: parent.left
-                    //         anchors.leftMargin: 12
-                    //         text: row.modelData.label
-                    //         color: Theme.surfaceText
-                    //         font.pixelSize: 14
-                    //         font.bold: false
-                    //     }
-                    // }
 
                 }
 

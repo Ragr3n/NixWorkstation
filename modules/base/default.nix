@@ -6,11 +6,10 @@ let
   names = builtins.attrNames cfg.users;
 in
 {
-  # The Home Manager side, for every user: bash.
   imports = [ { home-manager.sharedModules = [ ./home.nix ]; } ];
 
   options.workstation = {
-    # Other modules add per-user settings here too, such as modules/git.
+    # Other modules add per-user settings here too.
     users = lib.mkOption {
       type = lib.types.attrsOf (lib.types.submodule {
         options = {
@@ -65,8 +64,7 @@ in
     i18n.extraLocaleSettings.LC_TIME = "sv_SE.UTF-8";
     console.keyMap = "sv-latin1";
 
-    # install.sh sets the passwords; change them later with `passwd`. Admins get
-    # sudo and the networkmanager group.
+    # install.sh sets the passwords. Admins get sudo and NetworkManager.
     users.users = lib.mkMerge [
       (lib.mapAttrs (_: user: {
         isNormalUser = true;
@@ -76,15 +74,12 @@ in
     ];
     security.sudo.execWheelOnly = true;
 
-    # Connect to Wi-Fi with `nmtui`. The firewall is on by default with no open
-    # ports, and SSH stays off unless a host enables it.
+    # The firewall is on with no open ports; SSH is off unless a host enables it.
     networking.networkmanager.enable = true;
 
     hardware.enableRedistributableFirmware = true;
 
-    # n-<app> for each of the flake's apps (n-secrets, n-new-module...): runs
-    # `nix run .#<app>` in this repo's checkout, from any folder, so it always
-    # runs the scripts as they are in the checkout.
+    # n-<app> for each flake app: `nix run .#<app>` in the checkout, from any folder.
     environment.systemPackages = [ pkgs.git ] ++ map (app:
       pkgs.writeShellScriptBin "n-${app}" ''
         cd ${lib.escapeShellArg cfg.repoPath} 2>/dev/null ||
@@ -92,7 +87,7 @@ in
         exec nix run --option warn-dirty false .#${app} -- "$@"
       '') (lib.attrNames inputs.self.apps.x86_64-linux);
 
-    # Apply this repo's config for this host; its name is the flake attribute.
+    # Apply this host's config
     environment.shellAliases.n-rebuild = "sudo nixos-rebuild switch --flake "
       + lib.escapeShellArg "${config.workstation.repoPath}#${config.networking.hostName}";
 

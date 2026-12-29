@@ -1,18 +1,5 @@
-"""Applies a colour theme to every app that has a template:
-
-    theme                 list the themes, marking the current one
-    theme <name>          apply a theme, and reload the apps that can
-    theme reload          apply the current theme again, e.g. after editing a
-                          template or theme
-    theme --activate      apply the current theme without reloading (rebuilds)
-    theme import <scheme> [<name>]
-                          turn a base16 scheme (YAML or JSON) into a theme
-
-A theme is modules/colors/themes/<name>.json: a wallpaper file name and its
-colours. A module adds a template with workstation.colors.templates; see
-modules/colors/home.nix for the template syntax. MANIFEST, filled in by Nix,
-lists the themes folder, the wallpapers folder and every template.
-"""
+"""The `theme` command (see USAGE). MANIFEST, filled in by Nix, lists the themes, wallpapers
+and templates; the template syntax is in home.nix."""
 
 import colorsys
 import json
@@ -44,7 +31,7 @@ state = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") /
 
 
 class Failure(Exception):
-    """A mistake in a template or scheme, reported as "theme: <file>: <why>"."""
+    """A mistake in a template or scheme."""
 
 
 def fail(message):
@@ -61,15 +48,13 @@ def names():
 
 
 def current():
-    """The theme `theme <name>` last applied, else the host's default."""
+    """The last applied theme, else the host's default."""
     name = state.read_text().strip() if state.is_file() else ""
     if name and not (themes / f"{name}.json").exists():
         warn(f"the saved theme '{name}' no longer exists; using '{default}'")
         name = ""
     return name or default
 
-
-# Templates ----------------------------------------------------------------
 
 def tag(name):
     return re.compile(r"\{\{\s*" + name + r"\s*\}\}")
@@ -81,9 +66,7 @@ ANY = re.compile(r"\{\{\s*(?P<name>[a-z0-9_]+)(?P<stripped>\.stripped)?\s*\}\}")
 
 
 def render(template, theme, wallpaper):
-    """Fills in a template with a theme's colours and a wallpaper path (or ""
-    for none). Lines containing {{wallpaper}} are left out without one; a line
-    containing {{name}} is repeated for each of "colors", alphabetically."""
+    """Fills in a template; see home.nix for the syntax. wallpaper is "" for none."""
     colours = theme["colors"] | (theme.get("base16") or {}) | (theme.get("variants") or {})
     loop = sorted(theme["colors"].items())
 
@@ -141,8 +124,7 @@ def apply(name):
         else:
             warn(f"wallpaper {wallpapers / image} is missing; '{name}' is applied without it")
 
-    # Everything is filled in before anything is written, so a mistake in one
-    # template leaves every file as it was.
+    # Fill in everything before writing anything, so a bad template changes nothing.
     filled = []
     for t in manifest["templates"]:
         try:
@@ -161,19 +143,13 @@ def apply(name):
 
 
 def reload():
-    """Runs each template's reload command, which makes its app reread it."""
     for t in manifest["templates"]:
         if t["reload"] is not None and subprocess.run(["bash", "-c", t["reload"]]).returncode != 0:
             warn(f"reloading {t['name']} failed")
 
 
-# base16 -------------------------------------------------------------------
-
-# base16 has 16 colours; the themes use Material's names for the roles they
-# play. Each role takes the base16 colour muted-orange uses for it: base00-03
-# are backgrounds from darkest to lightest, base04-07 outlines and text from
-# faintest to brightest, then red, orange, yellow, green, cyan, blue, purple
-# and brown. Green (base0b) and purple (base0e) are only used through base16.
+# Material colour roles, mapped from base16 as muted-orange does.
+# Green (base0b) and purple (base0e) are only used through base16.
 MATERIAL = {
     "base00": ["background", "surface", "surface_dim", "surface_container_low", "inverse_on_surface",
                "on_primary", "on_primary_container", "on_primary_fixed",
@@ -204,7 +180,7 @@ def hsl(colour):
 
 
 def rgb(h, s, lightness):
-    # Rounded half up, as matugen does.
+    # Half up, as matugen rounds
     return "#" + "".join(f"{int(c * 255 + 0.5):02x}" for c in colorsys.hls_to_rgb(h, lightness, s))
 
 
@@ -213,16 +189,13 @@ def clamp(x):
 
 
 def vivid(colour, saturate=0, lighten=0):
-    """matugen's "auto_lightness: lighten" then "saturate: saturate, hsl",
-    without rounding to hex in between, as matugen does."""
+    """matugen's auto_lightness then saturate (HSL), unrounded in between."""
     h, s, lightness = hsl(colour)
     return rgb(h, clamp(s + saturate / 100), clamp(lightness + lighten / 100))
 
 
 def from_base16(scheme):
-    """Turns a base16 scheme, classic ({"scheme": …, "base00": "282828", …}) or
-    tinted-theming ({"name": …, "palette": {"base00": "#282828", …}}), into a
-    theme. Raises Failure for a missing or bad colour."""
+    """A theme from a classic or tinted-theming base16 scheme; Failure for a bad colour."""
     palette = scheme.get("palette") or scheme
     palette = {str(k).lower(): v for k, v in palette.items()} if isinstance(palette, dict) else {}
 
@@ -240,7 +213,7 @@ def from_base16(scheme):
     colors |= {name: "#000000" for name in BLACK}
     c = dict(sorted(colors.items()))
 
-    # Darker on a dark theme, lighter on a light one, as auto_lightness does.
+    # Darker on a dark theme, lighter on a light one
     shade = -10 if hsl(base16["base00"])[2] < 0.5 else 10
     variants = {
         "on_surface_vivid": vivid(c["on_surface"], saturate=70),

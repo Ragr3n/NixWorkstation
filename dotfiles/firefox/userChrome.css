@@ -1,7 +1,4 @@
-/* Styles Firefox's own interface. Linked as the profile's chrome/ folder by
-   modules/firefox/home.nix; restart Firefox to apply changes.
-   colors.css defines every theme colour as a variable, e.g. var(--primary),
-   var(--surface_container), var(--on_surface). */
+/* Firefox's interface; restart Firefox to apply. Colours are colors.css variables. */
 @import "colors.css";
 @import "urlbar.css";
 
@@ -19,13 +16,7 @@
     #tabbrowser-tabs {
       border-inline-start: none !important;
     }
-    #input{
-      /*--input-text-background-color: ${config.modules.theme.colors.base00} !important; */
-    }
-    #input:focus {
-      /*outline: 1px solid ${config.modules.theme.colors.base0A} !important; */
-    }
-    /* Sit tabs on the bottom edge of the tab bar. */
+    /* Tabs sit on the bottom edge of the tab bar. */
     .tab-background {
       margin-bottom: 0 !important;
     }
@@ -45,8 +36,6 @@
       border: none !important;
       background-color: var(--surface_container) !important;
     }
-    #urlbar{
-    }
     #urlbar-container {
       max-width: 500px;
       flex: auto;
@@ -61,7 +50,6 @@
       max-width: none !important;
     }
 
-    /* Hide buttons and spacer */
     #TabsToolbar > .titlebar-buttonbox-container, 
     #TabsToolbar > .titlebar-spacer,
     #alltabs-button,

@@ -26,10 +26,7 @@ ShellRoot {
     Launcher {}
     Notifications {}
 
-    // `quickshell ipc call shell reload`, which `theme` runs after writing
-    // common/Colors.qml. Quickshell doesn't notice the file changing: its
-    // config is reached through a symlink in the Nix store, and `theme`
-    // replaces the file rather than editing it.
+    // `theme` reloads Quickshell with this; it doesn't notice file changes here.
     IpcHandler {
         target: "shell"
         function reload(): void {

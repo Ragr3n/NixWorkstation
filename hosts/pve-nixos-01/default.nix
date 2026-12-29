@@ -1,6 +1,4 @@
-# Headless NixOS server, a VM on the Proxmox cluster, running stable. Made with
-# `n-nixmoxer pve-nixos-01`, updated with
-# `n-deploy pve-nixos-01`.
+# Headless server, a VM on the Proxmox cluster. Made with n-nixmoxer, updated with n-deploy.
 { modulesPath, ... }:
 
 {
@@ -15,8 +13,7 @@
       sshKeys = [ "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGGkAZg03spPiqxNGcsWlg/Q/Vc2TUHacRKLzIQnrCig robin@T480-nixos-01" ];
     };
 
-    # A VM on the cluster: 32 GiB on local-lvm, on vmbr0. Its settings, here
-    # and in virtualisation.proxmox, are only read when nixmoxer makes it.
+    # 32 GiB on local-lvm, on vmbr0. Only read when nixmoxer makes the VM.
     proxmox-guest.enable = true;
 
     ssh.enable = true;
@@ -31,9 +28,8 @@
     memory = 4096; # MiB
   };
 
-  # `n-deploy` switches it over SSH as robin, who has no password (the
-  # installer sets none), so sudo can't ask for one. Wheel can already become
-  # root, so trusting it to add to the Nix store gives it nothing new.
+  # n-deploy switches it over SSH as robin, who has no password. Wheel can already become
+  # root, so trusting it adds nothing.
   security.sudo.wheelNeedsPassword = false;
   nix.settings.trusted-users = [ "@wheel" ];
 

@@ -12,7 +12,7 @@ PanelWindow {
     }
     implicitHeight: Theme.barHeight
     color: "transparent"
-    // Take the keyboard only while a Wi-Fi password is being typed in the clock menu
+    // Take the keyboard only while a Wi-Fi password is typed
     WlrLayershell.keyboardFocus: clock.wantsKeyboard ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     Workspaces {

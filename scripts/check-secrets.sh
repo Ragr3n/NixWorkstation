@@ -1,17 +1,7 @@
-# Refuses secrets, keys and other sensitive data in the clear.
-#
-#   check-secrets          check what is staged (the pre-commit hook)
-#   check-secrets <dir>    check every file under <dir> (nix flake check)
-#
-# Besides gitleaks' rules for tokens, passwords and private keys, it checks
-# what gitleaks doesn't know about:
-#   - age private keys, post-quantum ones included, in any file
-#   - secrets/<host>.json and people.json: every value is sops-encrypted
-#     (apart from keys with sops' unencrypted suffix), for post-quantum age
-#     recipients only
-#   - secrets/ holds only <host>.json, people.json and keys/<name>.pub
-#   - hosts/<name>/age.pub and secrets/keys/<name>.pub hold one
-#     post-quantum public key each
+# Refuses secrets in the clear: gitleaks' rules, plus age private keys, unencrypted or
+# non-post-quantum sops files, stray files in secrets/, and bad public keys.
+#   check-secrets          what's staged (the pre-commit hook)
+#   check-secrets <dir>    every file under <dir> (nix flake check)
 
 failed=0
 fail() {
@@ -19,7 +9,6 @@ fail() {
   failed=1
 }
 
-# Lists what is wrong with a sops file, one problem a line.
 # shellcheck disable=SC2016 # jq, not shell, expands these $names
 sops_problems='
   if type != "object" or (.sops | type) != "object" then
@@ -44,8 +33,7 @@ if [ $# -eq 0 ]; then
   cd "$(git rev-parse --show-toplevel)"
   dir=$(mktemp -d)
   trap 'rm -rf "$dir"' EXIT
-  # The staged content of each added or changed file: what is committed, not
-  # what is in the working tree.
+  # Staged content, not the working tree
   git diff --cached --name-only --diff-filter=ACMR -z |
     git checkout-index --prefix="$dir/" -z --stdin
   gitleaks git --pre-commit --staged --redact --verbose --no-banner \

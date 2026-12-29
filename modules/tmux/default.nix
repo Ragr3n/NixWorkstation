@@ -1,11 +1,8 @@
-# System side of tmux: turns on home.nix for every user. A user can opt out with
-# home-manager.users.<name>.workstation.tmux.enable = false.
-# Hyprland and minimal-desktop turn it on: their Super+Return runs it.
+# tmux: turns on home.nix for every user. Hyprland and minimal-desktop turn it on.
 { config, lib, ... }:
 
 {
-  # The Home Manager side, loaded for every user. It does nothing until it is
-  # turned on, below.
+  # Home Manager side; does nothing until turned on below
   imports = [ { home-manager.sharedModules = [ ./home.nix ]; } ];
 
   options.workstation = {

@@ -6,20 +6,16 @@ import Quickshell.Networking
 import Quickshell.Services.Pipewire
 import "../common"
 
-// Right side of the expanded clock menu: audio output/input, Bluetooth and Wi-Fi.
-// Each section has a status row and a device list folded behind an arrow; only one
-// list is open at a time so the menu stays a sensible height.
+// Right side of the clock menu: audio, Bluetooth, Wi-Fi. One device list open at a time.
 Column {
     id: root
     spacing: 16
 
-    // Set while the menu is open
     property bool active: false
-    // Key of the section whose list is unfolded ("" = none)
+    // Section whose list is open ("" = none)
     property string openSection: ""
 
-    // Wi-Fi network waiting for a password, and the text typed so far. While it is set
-    // the bar takes the keyboard (Bar.qml), and Hyprland passes it on to this popup.
+    // Wi-Fi network waiting for a password; the bar takes the keyboard meanwhile (Bar.qml).
     property var pendingNetwork: null
     property string passwordText: ""
     signal passwordCancelled
@@ -33,8 +29,7 @@ Column {
             cancelPassword();
             return;
         }
-        // WPA passwords are 8-63 characters. NetworkManager saves a shorter one anyway
-        // and then fails with "no secrets", so catch it here and keep the prompt open.
+        // WPA needs 8-63 characters; NetworkManager would save a shorter one and fail later.
         if (passwordText.length < 8 || passwordText.length > 63) {
             wifiError = "Wi-Fi passwords are 8–63 characters";
             return;
@@ -49,17 +44,14 @@ Column {
         passwordCancelled();
     }
 
-    // Giving up on switching (Esc, folding Wi-Fi, closing the menu): let NetworkManager
-    // reconnect on its own again, unless an attempt is still running.
+    // On giving up, let NetworkManager reconnect by itself again.
     function cancelPassword(): void {
         clearPrompt();
         if (!connectingNetwork)
             releaseAutoconnect();
     }
 
-    // While switching networks, a failed attempt makes NetworkManager fall straight back
-    // to the previous network. Turning the Wi-Fi device's autoconnect off for the
-    // duration stops that; connecting on purpose still works. The old value is restored.
+    // Autoconnect off while switching, so a failed attempt doesn't fall back to the old network.
     property var heldDevice: null
     property bool heldAutoconnect: true
 
@@ -79,7 +71,7 @@ Column {
         heldDevice = null;
     }
 
-    // Never leave autoconnect off behind us on reload or quit
+    // Restore autoconnect on reload or quit
     Component.onDestruction: releaseAutoconnect()
 
     function pickNetwork(n): void {
@@ -94,12 +86,10 @@ Column {
         }
     }
 
-    // Network being joined, so a failure can be reported, and whether a password was
-    // typed for it (then a failure most likely means the password was wrong).
+    // Network being joined, and whether a password was typed (then failure = wrong password).
     property var connectingNetwork: null
     property bool connectingWithPassword: false
     property bool sawConnecting: false
-    // Shown in red under the Wi-Fi status; cleared on the next attempt or menu close
     property string wifiError: ""
 
     function startConnecting(n, withPassword: bool): void {
@@ -126,7 +116,7 @@ Column {
         }
     }
 
-    // Reports a failed join once, whichever of the checks below notices first.
+    // Reports a failed join once, whichever check notices first.
     function reportFailure(reason): void {
         const n = connectingNetwork;
         if (!n)
@@ -136,14 +126,13 @@ Column {
         const typed = connectingWithPassword;
         connectingNetwork = null;
         connectWatchdog.stop();
-        // A typed password that failed, or a saved one NetworkManager calls missing/invalid:
-        // drop the saved profile so it isn't silently reused, and ask for the password again.
+        // Wrong or missing password: forget the saved profile and ask again.
         if (n.security !== WifiSecurityType.Open && (typed || reason === ConnectionFailReason.NoSecrets)) {
             n.forget();
             if (active)
                 pendingNetwork = n;
         }
-        // Menu already closed: the switch is abandoned, so allow reconnecting again
+        // Menu closed: the switch is abandoned
         if (!active)
             releaseAutoconnect();
     }
@@ -161,8 +150,7 @@ Column {
                 root.releaseAutoconnect();
             }
         }
-        // Backup for when no failure signal arrives: the attempt went from connecting
-        // back to disconnected without ever connecting.
+        // Fallback: went from connecting back to disconnected without connecting.
         function onStateChanged(): void {
             const n = root.connectingNetwork;
             if (n?.state === ConnectionState.Connecting)
@@ -172,7 +160,7 @@ Column {
         }
     }
 
-    // Gives the failure signal (which carries the reason) a moment to arrive first
+    // Let the failure signal, which has the reason, arrive first
     Timer {
         id: failSettle
         interval: 400
@@ -202,7 +190,6 @@ Column {
             routeQuery.running = true;
             refreshMonitors();
         } else {
-            // Start folded again next time the menu opens
             openSection = "";
             cancelPassword();
             wifiError = "";
@@ -213,11 +200,9 @@ Column {
 
     readonly property string glyphChevron: String.fromCodePoint(0xF0140)
 
-    // ── Audio ────────────────────────────────────────────────────────────────
+    // Audio
 
-    // "deviceId:profileDevice" keys of outputs/inputs with nothing plugged in (HDMI with
-    // no screen, empty headphone jack). WirePlumber refuses to make those the default,
-    // and Quickshell's Pipewire module doesn't expose availability, so ask pw-dump.
+    // Devices with nothing plugged in, which WirePlumber won't make default; from pw-dump.
     property var unavailable: ({})
 
     Process {
@@ -239,7 +224,7 @@ Column {
         }
     }
 
-    // Pipewire only fills in volume/mute and properties for nodes that something tracks
+    // Pipewire only fills in volume and mute for tracked nodes
     PwObjectTracker {
         objects: Pipewire.nodes.values.filter(n => n.audio && !n.isStream)
     }
@@ -270,7 +255,7 @@ Column {
         onToggleRequested: root.toggleSection("input")
     }
 
-    // ── Bluetooth ────────────────────────────────────────────────────────────
+    // Bluetooth
 
     Column {
         visible: !root.displayPage
@@ -286,7 +271,7 @@ Column {
             .filter(d => d.name !== "")
             .sort((a, b) => (b.connected - a.connected) || (b.paired - a.paired) || a.name.localeCompare(b.name))
 
-        // Look for new devices only while the list is open
+        // Scan only while the list is open
         readonly property bool scanning: isOn && expanded && root.active
         onScanningChanged: if (adapter) adapter.discovering = scanning
 
@@ -330,7 +315,7 @@ Column {
         }
     }
 
-    // ── Wi-Fi ────────────────────────────────────────────────────────────────
+    // Wi-Fi
 
     Column {
         visible: !root.displayPage
@@ -346,7 +331,7 @@ Column {
             .filter(n => n.name !== "")
             .sort((a, b) => (b.connected - a.connected) || (b.known - a.known) || (b.signalStrength - a.signalStrength))
 
-        // Scan for networks only while the list is open
+        // Scan only while the list is open
         readonly property bool scanning: isOn && expanded && root.active
         onScanningChanged: if (device) device.scannerEnabled = scanning
 
@@ -389,7 +374,6 @@ Column {
             }
         }
 
-        // Why the last connection attempt failed
         ThemedText {
             visible: root.wifiError !== ""
             width: parent.width
@@ -400,8 +384,7 @@ Column {
             color: Theme.error
         }
 
-        // Password prompt for a secured network that isn't saved yet.
-        // Enter connects, Esc cancels.
+        // Password prompt for a new secured network. Enter connects, Esc cancels.
         Rectangle {
             visible: root.pendingNetwork !== null
             width: parent.width
@@ -411,7 +394,7 @@ Column {
             border.color: Theme.primaryContainer
             border.width: 1
 
-            // Invisible field that takes the typing; the box shows root.passwordText as dots.
+            // Hidden field that takes the typing; the box shows dots.
             TextInput {
                 id: popupPasswordField
                 width: 0
@@ -435,7 +418,6 @@ Column {
                 }
             }
 
-            // Clicking the box focuses the field again if focus wandered off
             MouseArea {
                 anchors.fill: parent
                 onClicked: popupPasswordField.forceActiveFocus()
@@ -462,13 +444,12 @@ Column {
         }
     }
 
-    // ── Displays ─────────────────────────────────────────────────────────────
+    // Displays
 
-    // The Displays page replaces the sections above while open
+    // Replaces the sections above while open
     property bool displayPage: false
     onDisplayPageChanged: if (displayPage) refreshMonitors()
 
-    // Every output, enabled or not, as `hyprctl monitors all -j` reports it
     property var monitors: []
     property string selectedOutput: ""
 
@@ -482,7 +463,7 @@ Column {
         stdout: StdioCollector {
             onStreamFinished: {
                 root.monitors = JSON.parse(text);
-                // Default to the first external screen; the laptop panel is less likely to change
+                // Default to the first external screen
                 if (!root.monitors.some(m => m.name === root.selectedOutput))
                     root.selectedOutput = (root.monitors.find(m => !m.name.startsWith("eDP"))
                         ?? root.monitors[0])?.name ?? "";
@@ -490,7 +471,7 @@ Column {
         }
     }
 
-    // Hyprland takes a moment to apply a rule; read the result back after that
+    // Hyprland takes a moment to apply a rule
     Timer {
         id: monitorRefresh
         interval: 800
@@ -498,7 +479,7 @@ Column {
     }
 
     readonly property var selectedMonitor: monitors.find(m => m.name === selectedOutput) ?? null
-    // Other screens that show their own picture (on and not mirroring), to place against
+    // Other screens showing their own picture, to place against
     readonly property var otherMonitors: monitors.filter(
         m => m.name !== selectedOutput && !m.disabled && !isMirror(m))
 
@@ -513,11 +494,10 @@ Column {
     function friendlyName(m): string {
         if (m.name.startsWith("eDP"))
             return "Built-in";
-        // "AOC U34G2G4R3 0x00001E8F" -> "AOC U34G2G4R3"
         return (m.description || m.name).replace(/\s+0x[0-9a-f]+$/i, "");
     }
 
-    // Size on the desktop: pixels divided by scale, swapped when rotated 90/270°
+    // Size on the desktop: pixels / scale, swapped when rotated 90/270°
     function logicalSize(w: real, h: real, m): var {
         const s = m.scale || 1;
         return (m.transform % 2 === 1) ? { w: h / s, h: w / s } : { w: w / s, h: h / s };
@@ -527,7 +507,6 @@ Column {
         return `${m.width}x${m.height}@${m.refreshRate.toFixed(2)}`;
     }
 
-    // Which side of `ref` the monitor sits on, judged from its current position
     function sideOf(m, ref): string {
         const a = logicalSize(m.width, m.height, m), b = logicalSize(ref.width, ref.height, ref);
         if (m.x + a.w <= ref.x) return "left";
@@ -536,8 +515,7 @@ Column {
         return "below";
     }
 
-    // Top-left corner that puts a w×h screen on `side` of `ref`: top-aligned beside it,
-    // centred above or below it
+    // Top-left corner that puts a w×h screen on `side` of `ref`
     function positionFor(side: string, w: real, h: real, ref): string {
         const b = logicalSize(ref.width, ref.height, ref);
         let x = ref.x, y = ref.y;
@@ -550,8 +528,7 @@ Column {
         return `${Math.round(x)}x${Math.round(y)}`;
     }
 
-    // Sends one monitor rule to Hyprland. It takes effect at once and lasts until the
-    // config is reloaded (then the rules in hyprland.lua apply again).
+    // Applies until the config is reloaded, when hyprland.lua's rules apply again.
     function applyRule(spec): void {
         const fields = Object.entries(spec).map(([k, v]) =>
             `${k} = ${typeof v === "string" ? JSON.stringify(v) : v}`);
@@ -568,7 +545,7 @@ Column {
             if (ref)
                 applyRule({ output: m.name, mode: "preferred", position: "auto", scale: String(m.scale), mirror: ref.name });
         } else {
-            // Back to its own picture: preferred mode, to the right of the other screen
+            // Back to its own picture: preferred mode, right of the other screen
             applyRule({ output: m.name, mode: "preferred", scale: String(m.scale),
                         position: ref ? positionFor("right", 0, 0, ref) : "auto" });
         }
@@ -587,13 +564,11 @@ Column {
         const ref = otherMonitors[0];
         const [w, h] = mode.split("@")[0].split("x").map(Number);
         const size = logicalSize(w, h, m);
-        // Keep it on the same side of the other screen, so a new size doesn't leave a gap
-        // or an overlap
+        // Stay on the same side of the other screen, without gaps or overlap
         const position = ref ? positionFor(sideOf(m, ref), size.w, size.h, ref) : `${m.x}x${m.y}`;
         applyRule({ output: m.name, mode: mode, scale: String(m.scale), position: position });
     }
 
-    // Entry on the main page
     Column {
         visible: !root.displayPage
         width: root.width
@@ -621,7 +596,6 @@ Column {
         }
     }
 
-    // The Displays page
     Column {
         id: displays
         visible: root.displayPage
@@ -648,8 +622,7 @@ Column {
             }
         }
 
-        // Sketch of the arrangement; click a screen to select it. Mirrored and disabled
-        // screens are left out here but still listed in the chips below.
+        // Arrangement sketch; click a screen to select it. Mirrored and off ones are only below.
         Item {
             id: layout
             width: parent.width
@@ -703,7 +676,6 @@ Column {
             }
         }
 
-        // Every screen, including ones that are off or mirroring
         Flow {
             width: parent.width
             spacing: 6
@@ -732,7 +704,7 @@ Column {
                     readonly property string mode: modelData[0]
                     text: modelData[1]
                     highlighted: displays.sel ? root.displayMode(displays.sel) === mode : false
-                    // Mirror and off need another screen that is showing its own picture
+                    // Mirror and off need another screen showing its own picture
                     enabled: !!displays.sel && (mode === "extend" || root.otherMonitors.length > 0)
                     onClicked: root.setDisplayMode(displays.sel, mode)
                 }
@@ -760,7 +732,6 @@ Column {
             }
         }
 
-        // Resolution: current mode, with the full list folded behind the arrow
         Item {
             id: resolutionRow
             visible: !!displays.sel && root.displayMode(displays.sel) === "extend"
@@ -819,13 +790,12 @@ Column {
         }
     }
 
-    // Small bold caption above a row of choices
     component Caption: ThemedText {
         color: Theme.backgroundText
         font.bold: true
     }
 
-    // Rounded text button; `highlighted` marks the current choice
+    // `highlighted` marks the current choice
     component TextButton: Rectangle {
         id: textButton
         property string text
@@ -855,9 +825,8 @@ Column {
         }
     }
 
-    // ── Shared pieces ────────────────────────────────────────────────────────
+    // Shared pieces
 
-    // "Title · detail", detail dimmed
     component SectionTitle: ThemedText {
         property string title
         property string detail
@@ -868,7 +837,6 @@ Column {
         font.bold: true
     }
 
-    // Rounded square button with a Nerd Font glyph
     component IconButton: Rectangle {
         id: button
         property string glyph
@@ -905,7 +873,7 @@ Column {
         }
     }
 
-    // Chevron that folds a section's list in and out; flips to point up when open
+    // Flips to point up when open
     component ExpandButton: IconButton {
         id: expandButton
         property bool expanded
@@ -915,7 +883,7 @@ Column {
         glyphRotation: expanded ? 180 : 0
     }
 
-    // On/off button, status text, expand arrow (Bluetooth and Wi-Fi)
+    // On/off button, status, expand arrow (Bluetooth and Wi-Fi)
     component StatusRow: Item {
         id: statusRow
         property string glyph
@@ -958,7 +926,7 @@ Column {
         }
     }
 
-    // Device list that slides open/closed, scrolling past 3 rows
+    // Scrolls past 3 rows
     component FoldList: Item {
         id: fold
         property bool expanded
@@ -990,7 +958,6 @@ Column {
         }
     }
 
-    // One row in a device list: name on the left, dim detail on the right
     component ListRow: Rectangle {
         id: row
         property string text
@@ -1034,7 +1001,7 @@ Column {
         }
     }
 
-    // Output or input: mute button, slanted volume slider, percentage, device list
+    // Mute button, slanted volume slider, percentage, device list
     component AudioSection: Column {
         id: section
 
@@ -1049,7 +1016,7 @@ Column {
 
         readonly property bool muted: node?.audio?.muted ?? false
         readonly property real volume: node?.audio?.volume ?? 0
-        // Plugged-in devices first; the unplugged ones go last
+        // Unplugged devices last
         readonly property var devices: Pipewire.nodes.values
             .filter(n => n.audio && !n.isStream && n.isSink === section.isSink)
             .sort((a, b) => isAvailable(b) - isAvailable(a))
@@ -1059,8 +1026,7 @@ Column {
             return !unavailable[p["device.id"] + ":" + p["card.profile.device"]];
         }
 
-        // Words every device name starts with (usually the sound card, e.g.
-        // "Meteor Lake-P HD Audio Controller"); dropped so the rows show what differs.
+        // Words every device name starts with (the sound card), dropped from the rows.
         readonly property int sharedWords: {
             const names = devices.map(n => fullName(n).split(" "));
             if (names.length < 2)
@@ -1086,7 +1052,7 @@ Column {
 
         spacing: 8
 
-        // Device list is folded away by default, so name the current device here
+        // The list is folded by default, so name the current device here
         SectionTitle {
             width: section.width
             title: section.title
@@ -1109,7 +1075,7 @@ Column {
 
             Item {
                 id: track
-                // Slants spill offset/2 past each side, so inset by that much
+                // Slants spill offset/2 past each side
                 x: muteButton.width + 10 + 4
                 width: parent.width - x - percent.width - 10 - 4 - arrowButton.width - 6
                 height: parent.height
@@ -1133,7 +1099,6 @@ Column {
                     color: section.muted ? Theme.outline : Theme.primaryContainer
                 }
 
-                // Knob
                 Slant {
                     anchors.verticalCenter: parent.verticalCenter
                     x: track.fill - width / 2
@@ -1170,7 +1135,6 @@ Column {
             }
         }
 
-        // Device picker: click a device to make it the default
         FoldList {
             id: deviceFold
             width: section.width
@@ -1178,7 +1142,7 @@ Column {
             model: section.devices
             emptyText: "No devices"
 
-            // Keep the current device in view when the list is longer than 3 rows
+            // Keep the current device in view
             readonly property int currentDevice: section.devices.indexOf(section.node)
             function showCurrent(): void {
                 if (currentDevice >= 0)

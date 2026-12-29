@@ -1,32 +1,14 @@
-# Colour themes for the user's apps: `theme <name>` fills in every module's
-# template with a theme's colours and wallpaper, then reloads the apps that
-# can. Themes are themes/<name>.json; the default comes from the host
-# (workstation.colors.theme), and `theme <name>` keeps its choice across
-# rebuilds. Hyprland and minimal-desktop turn this on. `theme import
-# <scheme.yaml>` turns a base16 scheme into a theme. The command is theme.py.
-#
-# A module adds a template with
-#   workstation.colors.templates.<name> = {
-#     template = ./colors.ini;          # in the module's folder
-#     target = "${config.xdg.configHome}/foot/colors.ini";
-#     reload = "...";                   # optional: makes the app reread it
-#   };
+# Colour themes: `theme <name>` fills in each module's template from themes/<name>.json and
+# reloads the apps. The command is theme.py. A module adds a template with
+#   workstation.colors.templates.<name> = { template = ./file; target = "..."; reload = "..."; };
 # Template syntax:
-#   {{primary}}             #rrggbb, from the theme's "colors", "base16" or "variants"
-#   {{primary.stripped}}    rrggbb
-#   a line with {{name}}    repeated for each of "colors", alphabetically, with
-#                           {{value}} and {{value.stripped}}
-#   {{wallpaper}}           the wallpaper's path; lines with it are left out
-#                           when the theme has none or its file is missing
-#
-# For the repo owner, templates and themes are read from the checkout, so
-# `theme reload` applies an edit without a rebuild; other users get the copy
-# from their last rebuild.
+#   {{primary}}, {{primary.stripped}}  #rrggbb / rrggbb, from "colors", "base16" or "variants"
+#   a line with {{name}}               repeated per colour, with {{value}} and {{value.stripped}}
+#   {{wallpaper}}                      its path; lines with it are dropped when there's none
 { config, lib, osConfig, pkgs, ... }:
 
 let
   cfg = config.workstation.colors;
-  # A file in this repo: in the checkout for the owner, else in the Nix store.
   inherit (config.lib.workstation) repoFile;
 
   manifest = pkgs.writeText "theme-manifest.json" (builtins.toJSON {
@@ -42,7 +24,7 @@ let
 
   theme = pkgs.writers.writePython3Bin "theme" {
     libraries = [ pkgs.python3Packages.pyyaml ];
-    flakeIgnore = [ "E501" ]; # long lines
+    flakeIgnore = [ "E501" ];
   } (builtins.replaceStrings [ "@manifest@" ] [ "${manifest}" ] (builtins.readFile ./theme.py));
 in
 {
@@ -82,13 +64,9 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    # n-theme too, to sit with the repo's other n- commands.
     home.packages = [ theme (pkgs.writeShellScriptBin "n-theme" ''exec ${lib.getExe theme} "$@"'') ];
 
-    # Every rebuild fills the templates in again with the current theme, so
-    # new and changed templates apply and every target exists: Hyprland and
-    # foot won't start without theirs. Apps aren't reloaded; run
-    # `theme reload` for that.
+    # Fill in the templates on every rebuild; Hyprland and foot need theirs.
     home.activation.colors = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
       run ${lib.getExe theme} --activate || echo "theme: couldn't apply the colour theme" >&2
     '';

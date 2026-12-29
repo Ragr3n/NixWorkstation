@@ -1,18 +1,11 @@
-# A VM on a Proxmox VE cluster, made with nixmoxer from proxmox-nixos.
-# `n-nixmoxer <host>` creates the VM through the Proxmox API from
-# virtualisation.proxmox, and boots it from an installer ISO built from the
-# host's own config. The installer wipes the disk with the host's disko.nix,
-# installs, and reboots into the new system. See README.md.
-#
-# virtualisation.proxmox only applies when the VM is made; changing it later
-# does nothing to the VM. Update the system with `n-deploy <host>`.
+# A VM on a Proxmox VE cluster: `n-nixmoxer <host>` makes it from virtualisation.proxmox and
+# installs it from an ISO of the host's config; `n-deploy <host>` updates it. See README.md.
 { config, lib, inputs, ... }:
 
 let
   cfg = config.workstation.proxmox-guest;
 in
 {
-  # Only options until a host enables this; virtualisation.proxmox.* lists them.
   imports = [ inputs.proxmox-nixos.nixosModules.declarative-vms ];
 
   options.workstation.proxmox-guest = {
@@ -58,15 +51,13 @@ in
       autoInstall = true;
       onboot = true; # start with the node
 
-      # UEFI, so the host boots like the others, with systemd-boot. No Microsoft
-      # Secure Boot keys enrolled.
+      # UEFI with systemd-boot, like the other hosts
       bios = "ovmf";
       efidisk0.file = "${cfg.storage}:1";
 
-      # One disk, /dev/sda in the guest. While it's empty, the VM falls through
-      # to the installer ISO (ide2); once installed, it boots from the disk.
+      # /dev/sda; while empty, the VM boots the installer ISO (ide2)
       scsi = [ { file = "${cfg.storage}:${toString cfg.diskSize}"; discard = "on"; } ];
-      # One string: nixmoxer joins list items with "," but Proxmox wants ";".
+      # One string: nixmoxer joins lists with "," but Proxmox wants ";"
       boot.order = [ "scsi0;ide2" ];
 
       net = [
@@ -77,7 +68,7 @@ in
         }
       ];
 
-      # Lets Proxmox shut the VM down cleanly and show its IP address.
+      # Clean shutdown and IP address in Proxmox
       agent.enabled = true;
     };
 

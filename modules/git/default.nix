@@ -1,9 +1,10 @@
-# Git for every user, with the name and email each user's commits are made
-# under, set per user in hosts/<name>/default.nix:
+# Git for every user, with their name and email from the host:
 #   workstation.users.alice.git = { name = "Alice"; email = "alice@example.com"; };
-{ config, lib, ... }:
+{ lib, ... }:
 
 {
+  imports = [ { home-manager.sharedModules = [ ./home.nix ]; } ];
+
   options.workstation = {
     git.enable = lib.mkEnableOption "Git for every user";
 
@@ -25,13 +26,5 @@
         };
       });
     };
-  };
-
-  config = lib.mkIf config.workstation.git.enable {
-    # A user can opt out: home-manager.users.<name>.programs.git.enable = false.
-    home-manager.sharedModules = [ { programs.git.enable = lib.mkDefault true; } ];
-    home-manager.users = lib.mapAttrs (_: user: {
-      programs.git.settings.user = lib.filterAttrs (_: v: v != null) user.git;
-    }) config.workstation.users;
   };
 }

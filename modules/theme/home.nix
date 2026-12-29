@@ -1,6 +1,4 @@
-# Applies the host's fonts and icon pack (workstation.theme, see default.nix)
-# to the user's apps. GTK takes them where gtk.enable is on, which the
-# hyprland and minimal-desktop modules do. Enabled by default.nix.
+# Applies the host's fonts and icons to GTK (where gtk.enable is on) and Quickshell.
 { config, lib, osConfig, ... }:
 
 let
@@ -20,7 +18,7 @@ in
     })
     (lib.mkIf (cfg.icons != null) {
       gtk.iconTheme = { inherit (cfg.icons) package name; };
-      # Quickshell looks icons up in this theme; read at login.
+      # Quickshell's icon theme, read at login
       home.sessionVariables.QS_ICON_THEME = cfg.icons.name;
     })
   ]);

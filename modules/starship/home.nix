@@ -1,7 +1,4 @@
-# Starship prompt for bash. Its config is a template, starship.toml, so the
-# prompt takes the colour theme's colours (modules/colors); edit the prompt
-# there and run `theme reload` to apply it. Without colour themes, starship
-# uses its default prompt. Enabled by default.nix.
+# Starship prompt for bash, from the template starship.toml so it takes the theme's colours.
 { config, lib, ... }:
 
 {
@@ -12,7 +9,7 @@
   config = lib.mkIf config.workstation.starship.enable {
     programs.starship.enable = true;
 
-    # Read at every prompt, so it applies at once.
+    # Read at every prompt
     workstation.colors.templates.starship = {
       template = ./starship.toml;
       target = "${config.xdg.configHome}/starship.toml";

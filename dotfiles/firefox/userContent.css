@@ -1,10 +1,6 @@
-/* Styles pages Firefox shows in tabs: here, the New Tab page. Linked as part of
-   the profile's chrome/ folder by modules/firefox/home.nix; restart
-   Firefox to apply changes. This file applies to every website, so anything
-   that isn't the shared URL bar is limited to Firefox's start pages below;
-   colors.css limits itself the same way. */
+/* Applies to every website, so all but the shared URL bar is limited to Firefox's start pages. */
 @import "colors.css";
-/* The New Tab page's search box is an in-page copy of the URL bar. */
+/* The New Tab search box is a copy of the URL bar. */
 @import "urlbar.css";
 
 @-moz-document url("about:newtab"), url("about:home"), url("about:privatebrowsing") {
@@ -12,10 +8,7 @@
     --newtab-background-color: var(--surface) !important;
   }
 
-  /* Shortcut tiles, with the URL bar's cut corners. These
-     hold menus and pinned icons that clip-path would cut off, so instead the
-     border is drawn in the background: four edges stopping short of the
-     corners, and in each corner a diagonal with the page's colour outside it. */
+  /* Shortcut tiles with cut corners, drawn in the background: clip-path would cut their menus. */
   .top-site-outer .tile {
     --cut-border: transparent;
     --cut-page: var(--newtab-background-color);
@@ -43,10 +36,7 @@
     background-repeat: no-repeat !important;
   }
 
-  /* The search box. It draws itself inside a shadow root that this file can't
-     reach, but it takes its look from variables that rules on the element
-     override. The corners are clipped off the element; while focused, ::after
-     draws the border along the cuts. */
+  /* The search box is in a shadow root but follows these variables; ::after draws the cut border. */
   content-search-handoff-ui {
     --content-search-handoff-ui-background-color: var(--surface_container_high) !important;
     --content-search-handoff-ui-color: var(--on_surface) !important;

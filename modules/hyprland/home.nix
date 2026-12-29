@@ -1,6 +1,4 @@
-# Links this user's dotfiles (workstation.dotfiles, see modules/dotfiles) into
-# ~/.config. For the repo owner they're the checkout, so edits apply without a
-# rebuild.
+# Links the user's dotfiles (modules/dotfiles) into ~/.config.
 { config, lib, osConfig, pkgs, ... }:
 
 let
@@ -19,7 +17,7 @@ in
       quickshell.source = link "quickshell";
     };
 
-    # Sets XCURSOR_THEME for Hyprland, and the GTK cursor for apps like Ghostty.
+    # XCURSOR_THEME for Hyprland, and the GTK cursor
     home.pointerCursor = {
       enable = true;
       package = pkgs.bibata-cursors;
@@ -30,9 +28,7 @@ in
     gtk = {
       enable = true; # writes the GTK settings that carry the cursor
       colorScheme = "dark"; # GTK 3 and 4 settings, and dconf color-scheme for portals
-      # GTK 3's own Adwaita draws with fixed colours; adw-gtk3 reads the
-      # libadwaita colour names the themed gtk.css below sets, so GTK 3 apps
-      # (and Electron dialogs, such as VS Code's) take the theme's colours too.
+      # adw-gtk3 follows the libadwaita colours that gtk.css sets, so GTK 3 apps get the theme too.
       theme = {
         package = pkgs.adw-gtk3;
         name = "adw-gtk3-dark";
@@ -40,22 +36,20 @@ in
     };
 
     workstation.colors.templates = {
-      # Hyprland's colours, which hyprland.lua loads; it won't start without them.
+      # Hyprland won't start without it
       hyprland = {
         template = ./colors.lua;
         target = "${config.workstation.dotfiles}/hypr/colors.lua";
         reload = "[ -z \"\${HYPRLAND_INSTANCE_SIGNATURE:-}\" ] || ${lib.getExe' osConfig.programs.hyprland.package "hyprctl"} reload >/dev/null";
       };
-      # Quickshell's colours and wallpaper. It doesn't notice the file
-      # changing, so shell.qml has an IPC call that reloads it.
+      # Quickshell doesn't notice the file changing, so reload it over IPC (shell.qml).
       quickshell = {
         template = ./Colors.qml;
         target = "${config.workstation.dotfiles}/quickshell/common/Colors.qml";
         reload = "[ -z \"\${HYPRLAND_INSTANCE_SIGNATURE:-}\" ] || ${lib.getExe pkgs.quickshell} ipc call shell reload >/dev/null";
       };
     } // lib.genAttrs [ "gtk3" "gtk4" ] (gtk: {
-      # Recolours Adwaita and libadwaita through each GTK version's user
-      # gtk.css. Apps opened afterwards take it.
+      # GTK apps take it when opened
       template = ./gtk.css;
       target = "${config.xdg.configHome}/gtk-${lib.removePrefix "gtk" gtk}.0/gtk.css";
     });

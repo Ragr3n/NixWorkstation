@@ -1,8 +1,5 @@
-# Checks each commit to this repo for secrets, keys and other sensitive data
-# in the clear, and refuses the commit if it finds any. Activation points the
-# repo owner's checkout (workstation.repoPath) at a pre-commit hook that runs
-# scripts/check-secrets.sh on the staged changes. `git commit --no-verify`
-# skips it; `nix flake check` runs the same checks on the whole repo.
+# Pre-commit hook that refuses secrets in the clear (scripts/check-secrets.sh).
+# `git commit --no-verify` skips it.
 { config, lib, pkgs, ... }:
 
 let

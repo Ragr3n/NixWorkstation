@@ -1,11 +1,5 @@
-/* The URL bar: colours, cut corners and size. Imported by userChrome.css for
-   the toolbar's bar and by userContent.css for the copy of it that the New Tab
-   page uses as its search box (.urlbar[in-page]). Uses colors.css. */
+/* The URL bar, shared by userChrome.css and the New Tab search box (userContent.css). */
 
-/* URL bar field and its dropdown; the open dropdown takes the focus colours.
-   Names as of Firefox 162, which renamed them (e.g. --urlbarView-* to
-   --urlbarview-*); find current ones in browser/omni.ja under
-   chrome/browser/skin/classic/browser/urlbar/. */
 :root,
 .urlbar[in-page] {
   --toolbar-field-background-color: var(--surface_container_high) !important;
@@ -24,16 +18,9 @@
   --urlbarview-text-color-action: var(--primary) !important;
   --urlbarview-separator-color: var(--outline_variant) !important;
 }
-/* URLs under each result. */
 .urlbarView {
   --link-color: var(--tertiary) !important;
 }
-
-/* Cut corners on the URL bar, like Hyprland's windows (rounding_power = 1).
-   clip-path cuts the corners off; a gradient in each corner draws the border
-   along the cut, since a CSS border can't follow it. Open, the bar and the
-   results below it are drawn separately: the bar keeps its top corners cut and
-   the results their bottom ones, so the two make one shape. */
 :root {
   --cut: 8px;
   --cut-border-width: 1px;
@@ -67,7 +54,6 @@
   --cut-border: var(--toolbar-field-border-color-focus);
 }
 .urlbar[popover-open] > .urlbar-background {
-  /* Where the results begin; Firefox runs both halves past it. */
   --seam: calc(100% - var(--urlbar-joint-background-overlap) + var(--urlbar-input-growth-open-block));
   border-bottom-color: transparent !important;
   background-image:
@@ -78,11 +64,7 @@
     100% var(--cut), 100% var(--seam), 0 var(--seam), 0 var(--cut)
   ) !important;
 }
-/* While the results are open the URL bar grows by the growth below on each
-   side, over the toolbar rather than pushing it aside, and the results with it.
-   Firefox grows the background a further overhang past that, which is off so
-   the growth is the whole of it; it goes on :root, where Firefox derives the
-   results' width from it. */
+/* Open, the bar grows over the toolbar by this much (overhang on :root, where Firefox reads it). */
 :root {
   --urlbar-background-overhang-open: 0px !important;
 }
@@ -90,33 +72,25 @@
   --urlbar-input-growth-open-block: 3px !important;
   --urlbar-input-growth-open-inline: 40px !important;
 }
-/* The input row while the results are open. Firefox pads its contents in by
-   the growth, so they stay put; the usual padding instead moves the search
-   button and text out with the bar's edges. Its outline is off, leaving the
-   one around the bar and results. */
+/* Keep the button and text moving out with the bar's edges when open. */
 .urlbar[popover-open] > .urlbar-input-container {
   padding-inline: var(--urlbar-input-container-padding) !important;
   outline: none !important;
 }
-/* The search engine button at the start of the URL bar. */
 .searchmode-switcher {
   --button-border-radius: 0 !important;
-  /* No fill until hovered. */
   --button-background-color-muted: transparent !important;
-  /* Clear the bar's cut corner. */
+  /* Clear the cut corner */
   margin-inline-start: 8px !important;
 }
-/* Inset the results from the sides, so a highlighted row stops short of the
-   border. Firefox sets this negative to make the highlight flush with the edge;
-   it sizes the results' background from the bar, so that doesn't move. */
+/* Inset the results so a highlighted row stops short of the border. */
 :root {
   --urlbarview-margin-inline: 4px !important;
-  /* Line the result icons up with the search button's icon (+5px), and their
-     text with the typed text (+21px more); measured with the bar open. */
+  /* Line icons up with the search button (+5px) and text with the typed text (+21px). */
   --urlbarview-row-padding-inline: calc(var(--urlbar-icon-padding) + 5px) !important;
   --urlbarview-icon-margin-end-base: calc(var(--urlbar-icon-padding) + var(--identity-box-margin-inline) + 21px) !important;
 }
-/* Group headings ("Recent Searches") sit 5px left of the icons by default. */
+/* Headings ("Recent Searches") sit 5px left of the icons otherwise. */
 .urlbarView-row[label]::before {
   margin-inline-start: calc(var(--urlbarview-row-padding-inline) + 5px) !important;
 }

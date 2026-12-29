@@ -9,8 +9,7 @@ Row {
     required property var screen
     readonly property var monitor: Hyprland.monitorFor(screen)
 
-    // Lean as far as a window's corner cut is long (see Theme.barSlantOffset).
-    // The padding cancels the slants spilling offset/2 past the row; Bar.qml places the row.
+    // Leans like the bar's slants; the padding cancels their offset/2 spill.
     readonly property real slantOffset: Theme.barSlantOffset
     leftPadding: slantOffset / 2
 

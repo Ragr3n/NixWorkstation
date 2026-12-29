@@ -1,4 +1,4 @@
-# NixOS VM on the T480, running unstable with Hyprland.
+# VM on the T480: unstable, Hyprland.
 { modulesPath, ... }:
 
 {
@@ -37,6 +37,6 @@
   services.qemuGuest.enable = true; # clean shutdown from the host
   services.spice-vdagentd.enable = true;
 
-  # The release this host was installed with. Never change it.
+  # The release this host was installed with; never change it.
   system.stateVersion = "27.05";
 }

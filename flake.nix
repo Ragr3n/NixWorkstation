@@ -2,14 +2,14 @@
   description = "Encrypted, Secure Boot NixOS laptop (T480) and the NixOS VM it hosts";
 
   inputs = {
-    # The "stable" channel in hosts/<name>/host.nix.
+    # The "stable" channel in host.nix
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     home-manager = {
       url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # The "unstable" channel in hosts/<name>/host.nix.
+    # The "unstable" channel in host.nix
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     home-manager-unstable = {
       url = "github:nix-community/home-manager";
@@ -24,10 +24,8 @@
       url = "github:nix-community/lanzaboote/v1.2.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Makes VMs on a Proxmox VE cluster: `n-nixmoxer <host>`; see
-    # modules/proxmox-guest. Not following our nixpkgs, as its README asks.
+    # Not following our nixpkgs, as its README asks.
     proxmox-nixos.url = "github:SaumonNet/proxmox-nixos";
-    # Secrets, decrypted at boot; see modules/secrets.
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -39,7 +37,6 @@
       inherit (inputs.nixpkgs) lib;
       pkgs = inputs.nixpkgs.legacyPackages.x86_64-linux;
 
-      # Each channel's nixpkgs and its matching Home Manager.
       channels = {
         stable = { inherit (inputs) nixpkgs home-manager; };
         unstable = {
@@ -48,8 +45,7 @@
         };
       };
 
-      # Every directory in hosts/ is a host. Its name is the flake attribute and
-      # the hostname, and its host.nix picks the channel.
+      # Every folder in hosts/ is a host; its host.nix picks the channel.
       mkHost = name: _:
         let
           host = import ./hosts/${name}/host.nix;
@@ -82,15 +78,13 @@
       nixosConfigurations = lib.mapAttrs mkHost
         (lib.filterAttrs (_: type: type == "directory") (builtins.readDir ./hosts));
 
-      # `nix flake check`: no secrets, keys or other sensitive data in the clear
-      # in what git tracks; the same checks as the pre-commit hook.
+      # The same secret checks as the pre-commit hook
       checks.x86_64-linux.secrets = pkgs.runCommand "check-secrets" { } ''
         ${lib.getExe (pkgs.callPackage ./scripts/check-secrets.nix { })} ${inputs.self}
         touch $out
       '';
 
-      # Helper scripts, run with `n-<name>` from any folder (modules/base), or
-      # `nix run .#<name>` here. See the scripts for details.
+      # n-<name> runs these from any folder (modules/base).
       apps.x86_64-linux =
         let
           app = description: script: {

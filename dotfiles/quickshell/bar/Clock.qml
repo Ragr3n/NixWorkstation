@@ -12,15 +12,14 @@ Row {
     property bool calendarOpen: false
     property bool calendarPinned: false
     property date displayedMonth: new Date()
-    // 0 = collapsed into the clock pill, 1 = fully expanded menu
+    // 0 = the clock pill, 1 = the open menu
     property real progress: calendarOpen ? 1 : 0
     Behavior on progress {
         NumberAnimation { duration: 300; easing.type: Easing.OutCubic }
     }
-    // Part of the clock pill that is on screen (its top half sits above the bar)
+    // Visible part of the clock pill (its top half sits above the bar)
     readonly property real clockVisibleHeight: body.y + body.height
-    // True while a Wi-Fi password is being typed. Bar.qml then takes the keyboard, which
-    // Hyprland passes on to this menu popup where ControlPanel's password field is.
+    // A Wi-Fi password is being typed; Bar.qml takes the keyboard meanwhile.
     readonly property bool wantsKeyboard: panel.pendingNetwork !== null
 
     function toggleCalendar(): void {
@@ -42,8 +41,7 @@ Row {
         width: label.implicitWidth + 3 * Theme.partWidth
         height: Theme.partHeight * 2 + 1
         color: Theme.surface
-        // Same lean as the bar's slants: the corner goes partHeight down but only
-        // barSlantOffset across
+        // The bar's slant angle
         radiusX: Theme.barSlantOffset
         radiusY: Theme.partHeight
         borderColor: Theme.primaryContainer
@@ -82,9 +80,7 @@ Row {
             root.calendarOpen = false
     }
 
-    // Opens tray item menus. Unlike item.display() it reports whether the menu is
-    // open, so closeTimer keeps the expanded clock open while a menu is showing.
-    // Lives here, not inside the popup, so closeTimer can reach its id.
+    // Opens tray menus and reports whether one is open, so closeTimer keeps the clock open.
     QsMenuAnchor {
         id: trayMenu
         anchor.edges: Edges.Bottom
@@ -106,34 +102,31 @@ Row {
 
     PopupWindow {
         id: calendarPopup
-        // Anchored to the top of the bar, centered on the clock, so the popup sits
-        // exactly over the clock pill. anchor.item keeps it in place if the bar moves.
+        // Over the clock pill; anchor.item follows the bar
         anchor.item: root
         anchor.rect.x: root.width / 2
-        // -1 cancels the 1px the zero-height anchor rect adds below the point
+        // -1 cancels the 1px the zero-height anchor adds
         anchor.rect.y: -1
-        // Without this Hyprland slides the popup 4px down off the screen edge
+        // Otherwise Hyprland moves the popup 4px down
         anchor.adjustment: PopupAdjustment.None
         anchor.edges: Edges.Bottom
         anchor.gravity: Edges.Bottom
-        // Always mapped: when closed it is a copy of the clock pill, so opening only
-        // resizes an existing surface and Hyprland's popup fade-in never plays
+        // Always mapped (a copy of the clock pill when closed), so Hyprland's fade-in never plays.
         visible: true
         implicitWidth: 300 + audioWidth
-        // Room for the tallest the menu gets; the unused part is transparent and click-through
+        // Room for the tallest menu; the rest is transparent and click-through
         implicitHeight: root.clockVisibleHeight + 500
         readonly property int audioWidth: 310
-        // Open height follows the content, so it grows when a device list unfolds
         readonly property real menuHeight: root.clockVisibleHeight + 6 + contentRow.height + 14
         color: "transparent"
-        // Only the animated shape takes input, so the transparent rest stays click-through
+        // Only the shape takes input
         mask: Region { item: bg }
 
         function lerp(a: real, b: real): real {
             return a + (b - a) * root.progress;
         }
 
-        // Stays in the same spot as the bar clock's label for the whole animation
+        // Stays where the bar clock's label is
         ThemedText {
             id: popupTime
             z: 1
@@ -143,7 +136,6 @@ Row {
             color: Theme.surfaceText
         }
 
-        // System tray beside the time; fades in with the rest of the menu
         Row {
             id: tray
             z: 1
@@ -189,7 +181,7 @@ Row {
         HoverHandler {
             id: calendarHover
             onHoveredChanged: {
-                // The closed popup covers the clock pill, so hovering "the clock" lands here
+                // The closed popup covers the clock pill
                 if (hovered) {
                     root.calendarOpen = true;
                     closeTimer.stop();
@@ -199,8 +191,7 @@ Row {
             }
         }
 
-        // Grows from the clock pill's shape to the full menu. Its top edge is pushed up
-        // by its radius, so the top corners sit off-screen like the clock pill's.
+        // Grows from the clock pill to the menu; its top corners sit off-screen.
         RoundedRect {
             id: bg
             anchors.horizontalCenter: parent.horizontalCenter
@@ -209,7 +200,6 @@ Row {
             height: calendarPopup.lerp(root.clockVisibleHeight, calendarPopup.menuHeight) + radiusY
             radiusX: calendarPopup.lerp(body.radiusX, Theme.windowRadius)
             radiusY: calendarPopup.lerp(body.radiusY, Theme.windowRadius)
-            // Blend from the clock pill's colour to the menu's
             color: Qt.rgba(calendarPopup.lerp(Theme.surface.r, Theme.background.r),
                            calendarPopup.lerp(Theme.surface.g, Theme.background.g),
                            calendarPopup.lerp(Theme.surface.b, Theme.background.b), 1)
@@ -218,7 +208,6 @@ Row {
             roundingPower: calendarPopup.lerp(body.roundingPower, Theme.windowRoundingPower)
         }
 
-        // Clips the full-size content to the growing shape, then fades it in
         Item {
             id: reveal
             x: bg.x
@@ -309,8 +298,6 @@ Row {
                     id: calendarGrid
                     width: parent.width
                     columns: 7
-                    // cellWidth: width / 7
-                    // cellHeight: 34
 
                     Repeater {
                         model: 42
@@ -323,8 +310,6 @@ Row {
                             }
                             readonly property bool inDisplayedMonth: cellDate.getMonth() === root.displayedMonth.getMonth()
                             readonly property bool isToday: Qt.formatDate(cellDate, "yyyy-MM-dd") === Qt.formatDate(clock.date, "yyyy-MM-dd")
-                            // width: calendarGrid.cellWidth
-                            // height: calendarGrid.cellHeight
                             width: parent.width / 7
                             height: 34
                             radius: 8
@@ -349,7 +334,7 @@ Row {
 
             ControlPanel {
                 id: panel
-                // audioWidth minus the divider, the two 20px gaps around it and 8px extra right padding
+                // audioWidth minus the divider, its two 20px gaps and 8px right padding
                 width: calendarPopup.audioWidth - 49
                 active: root.calendarOpen
             }

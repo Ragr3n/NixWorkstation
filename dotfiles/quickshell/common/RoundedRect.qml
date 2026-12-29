@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Shapes
 
-// Rectangle with Hyprland-style rounding power: corner curve is |x|^p + |y|^p = r^p.
-// 1.0 = diagonal cut, 2.0 = circular arc, >2.4 = squircle.
+// Rectangle with Hyprland's rounding power: corners follow |x|^p + |y|^p = r^p
+// (1 = diagonal cut, 2 = arc, >2.4 = squircle).
 Item {
     id: root
 
@@ -10,20 +10,19 @@ Item {
     property color borderColor: "transparent"
     property real borderWidth: 0
     property real radius: 16
-    // Corner size across and down; set them apart for stretched corners (at power 1, a
-    // diagonal cut at an angle other than 45°)
+    // Corner size across and down; differ for stretched corners
     property real radiusX: radius
     property real radiusY: radius
     property real roundingPower: 2.0
     property int segments: 24
 
-    // Stroke is centered on the path, so inset by half its width to keep it inside the item.
+    // The stroke is centred on the path; inset it to stay inside
     readonly property real _i: Math.max(0, borderWidth) / 2
     readonly property real _rx: Math.max(0, Math.min(radiusX - _i, width / 2 - _i))
     readonly property real _ry: Math.max(0, Math.min(radiusY - _i, height / 2 - _i))
     readonly property real _p: Math.max(0.1, roundingPower)
 
-    // Corner order (counter-clockwise from top-right): TR, TL, BL, BR.
+    // Corners counter-clockwise from top-right
     readonly property var _points: {
         const i0 = _i, w = width - i0, h = height - i0, rx = _rx, ry = _ry, e = 2 / _p, n = segments;
         const corners = [

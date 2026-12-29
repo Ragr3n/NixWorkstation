@@ -1,5 +1,4 @@
-# scripts/check-secrets.sh, with what it needs. Used as the repo's pre-commit
-# hook (modules/commit-checks) and by `nix flake check`.
+# check-secrets.sh with its tools; the pre-commit hook and `nix flake check` use it.
 { writeShellApplication, git, gitleaks, jq }:
 
 writeShellApplication {

@@ -1,10 +1,8 @@
-# VS Code with Nix and Python support, in the colour theme (modules/colors)
-# through the "Matugen" theme extension, which reads a file the theme writes.
+# VS Code with Nix and Python support, coloured by `theme` through the "Matugen" extension.
 { config, lib, osConfig, pkgs, ... }:
 
 let
-  # Builds its "Matugen" theme from ~/.cache/matugen/vscode-colors and writes it
-  # into its own folder, so it has to be copied out of the read-only Nix store.
+  # Writes its theme into its own folder, so it's copied out of the Nix store.
   matugenTheme = pkgs.vscode-utils.extensionFromVscodeMarketplace {
     publisher = "haikalllp";
     name = "matugen-theme";
@@ -24,9 +22,7 @@ in
 
     programs.vscode = {
       enable = true;
-      # VS Code doesn't recognise Hyprland as a desktop, so it can't pick a
-      # keyring itself; this is GNOME Keyring (modules/hyprland).
-      # A flag rather than argv.json, which VS Code needs to write itself.
+      # VS Code can't pick a keyring on Hyprland. A flag, as VS Code writes argv.json.
       package = pkgs.vscode.override {
         commandLineArgs = "--password-store=gnome-libsecret";
       };
@@ -52,13 +48,13 @@ in
       };
     };
 
-    # The extension's "Matugen" theme reads this path.
+    # The path the extension reads
     workstation.colors.templates.vscode = {
       template = ./colors;
       target = "${config.xdg.cacheHome}/matugen/vscode-colors";
     };
 
-    # Copied once per version; the extension keeps its generated themes there.
+    # Copied once per version
     home.activation.vscodeMatugenTheme = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       if [ ! -d ${lib.escapeShellArg themeDir} ]; then
         run mkdir -p ${lib.escapeShellArg themeDir}

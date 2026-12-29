@@ -1,5 +1,4 @@
-# ESP + btrfs. Not encrypted: the disk image is on the T480's encrypted disk.
-# Installing WIPES this disk.
+# ESP + btrfs, unencrypted: the image is on the T480's encrypted disk. Installing WIPES it.
 let
   subvolume = mountpoint: {
     inherit mountpoint;

@@ -1,5 +1,4 @@
-# Loads home.nix, which sets workstation.dotfiles for every user: where their
-# dotfiles are, in the repo or in a copy.
+# Sets workstation.dotfiles for every user (home.nix).
 {
   home-manager.sharedModules = [ ./home.nix ];
 }

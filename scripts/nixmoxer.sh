@@ -1,16 +1,9 @@
-# Makes a host's VM on its Proxmox cluster, with nixmoxer from proxmox-nixos:
-#   n-nixmoxer [--cluster <name>] [--node <node>] <host>
-#
-# The API settings for each cluster are in secrets/people.json, which only the
-# people in secrets/keys/ can open (n-secrets people):
-#   { "proxmox": { "<cluster>": { "host": "pve.example.lan:8006",
-#       "user": "nixmoxer@pve", "token_name": "deploy", "token_value": "…",
-#       "verify_ssl": "1" } } }
-# The cluster is --cluster if given, else the host's
-# workstation.proxmox-guest.cluster, else the only one in the file. Its
-# settings are decrypted with your age key and handed to nixmoxer as
-# PROXMOX_<KEY> variables, so they're never written out in the clear. With no
-# "proxmox" section, nixmoxer reads ~/.config/nixmoxer.conf instead.
+# n-nixmoxer [--cluster <name>] [--node <node>] <host>: makes a host's VM on its Proxmox cluster.
+# Cluster settings are in secrets/people.json (n-secrets people):
+#   { "proxmox": { "<cluster>": { "host": "pve.lan:8006", "user": "nixmoxer@pve",
+#       "token_name": "deploy", "token_value": "…", "verify_ssl": "1" } } }
+# They reach nixmoxer as PROXMOX_* variables, never written to disk. Without them nixmoxer
+# reads ~/.config/nixmoxer.conf.
 
 fail() { echo "nixmoxer: $*" >&2; exit 1; }
 usage="usage: n-nixmoxer [--cluster <name>] [--node <node>] <host>"
@@ -32,7 +25,6 @@ done
 
 file=secrets/people.json
 if [ -e "$file" ] && jq -e 'has("proxmox")' "$file" >/dev/null; then
-  # The cluster names aren't encrypted, only the settings.
   mapfile -t clusters < <(jq -r '.proxmox | keys[]' "$file")
   if [ -z "$cluster" ]; then
     cluster=$(nix eval --raw ".#nixosConfigurations.$host.config.workstation.proxmox-guest.cluster" \

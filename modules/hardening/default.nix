@@ -1,6 +1,4 @@
-# Extra hardening that doesn't get in the way of a desktop or of libvirt.
-# Settings NixOS already applies (FireWire blacklisted, dmesg restricted,
-# unprivileged eBPF off by default) aren't repeated here.
+# Extra hardening that doesn't get in the way of a desktop or libvirt.
 { config, lib, ... }:
 
 {
@@ -9,17 +7,17 @@
   };
 
   config = lib.mkIf config.workstation.hardening.enable {
-    # No replacing the running kernel (kexec). Also turns off hibernation.
+    # No kexec; also turns off hibernation
     security.protectKernelImage = true;
 
     boot.kernel.sysctl = {
       "kernel.kptr_restrict" = 2; # hide kernel addresses from root too (NixOS uses 1)
       "kernel.unprivileged_bpf_disabled" = 1; # off until reboot, not just by default
       "net.core.bpf_jit_harden" = 2;
-      # Only root may attach debuggers such as gdb or strace -p to running processes.
+      # Only root may attach debuggers
       "kernel.yama.ptrace_scope" = 2;
 
-      # Ignore ICMP redirects, which can reroute traffic, and never send them.
+      # Ignore and never send ICMP redirects
       "net.ipv4.conf.all.accept_redirects" = 0;
       "net.ipv4.conf.default.accept_redirects" = 0;
       "net.ipv4.conf.all.secure_redirects" = 0;
@@ -31,19 +29,16 @@
     };
 
     boot.blacklistedKernelModules = [
-      # Rarely used network protocols with a history of security holes.
+      # Rarely used protocols with a history of holes
       "dccp" "sctp" "rds" "tipc"
     ];
 
-    # Only admins may talk to the Nix daemon.
     nix.settings.allowed-users = [ "@wheel" ];
 
-    # A different MAC address for each Wi-Fi network, the same each time you
-    # return, so networks can't track the laptop but logins keep working.
+    # A stable random MAC per Wi-Fi network
     networking.networkmanager.wifi.macAddress = "stable";
 
-    # /tmp in RAM, so nothing in it reaches the disk. Nix builds use
-    # /nix/var/nix/builds, so they don't fill it.
+    # /tmp in RAM; Nix builds use /nix/var/nix/builds
     boot.tmp.useTmpfs = true;
   };
 }

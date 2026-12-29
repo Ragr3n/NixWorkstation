@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Install a host from the NixOS installer ISO. WIPES THAT HOST'S DISK.
-#   sudo ./scripts/install.sh <host>
-# Nothing on the disk changes until you confirm by typing the host's name.
+# sudo ./scripts/install.sh <host>: installs a host from the NixOS ISO. WIPES ITS DISK,
+# after you confirm by typing the host's name.
 set -euo pipefail
 
 die() { echo "error: $*" >&2; exit 1; }
@@ -10,7 +9,7 @@ step() { printf '\n==> %s\n' "$*"; }
 [ $# -eq 1 ] || die "usage: $0 <host>"
 host=$1
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-# path: reads the directory as it is, whether or not it's a git repo.
+# path: works without git
 flake="path:$repo"
 export NIX_CONFIG="extra-experimental-features = nix-command flakes"
 
@@ -27,10 +26,8 @@ owner=$(config workstation.repoOwner)
 users=$(nix eval --raw "$flake#nixosConfigurations.$host.config.workstation.users" \
   --apply 'u: builtins.concatStringsSep " " (builtins.attrNames u)')
 repo_path=$(config workstation.repoPath)
-# Catches configuration errors before the disk is touched.
 config system.build.toplevel.drvPath > /dev/null
 [ -b "$disk" ] || die "$disk isn't in this machine; fix 'device' in hosts/$host/disko.nix (ls -l /dev/disk/by-id/)"
-# Built from this host's disko.nix, with the disko version in flake.lock.
 partition=$(nix build --no-link --print-out-paths \
   "$flake#nixosConfigurations.$host.config.system.build.destroyFormatMount")
 

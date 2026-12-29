@@ -1,10 +1,8 @@
-# System side of Firefox: turns on home.nix for every user, which installs and
-# configures it.
+# Firefox: turns on home.nix for every user.
 { config, lib, ... }:
 
 {
-  # The Home Manager side, loaded for every user. It does nothing until it is
-  # turned on, below.
+  # Home Manager side; does nothing until turned on below
   imports = [ { home-manager.sharedModules = [ ./home.nix ]; } ];
 
   options.workstation = {
