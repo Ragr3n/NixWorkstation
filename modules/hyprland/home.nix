@@ -46,10 +46,12 @@ in
         target = "${config.workstation.dotfiles}/hypr/colors.lua";
         reload = "[ -z \"\${HYPRLAND_INSTANCE_SIGNATURE:-}\" ] || ${lib.getExe' osConfig.programs.hyprland.package "hyprctl"} reload >/dev/null";
       };
-      # Quickshell's colours and wallpaper. It reloads on its own when the file changes.
+      # Quickshell's colours and wallpaper. It doesn't notice the file
+      # changing, so shell.qml has an IPC call that reloads it.
       quickshell = {
         template = ./Colors.qml;
         target = "${config.workstation.dotfiles}/quickshell/common/Colors.qml";
+        reload = "[ -z \"\${HYPRLAND_INSTANCE_SIGNATURE:-}\" ] || ${lib.getExe pkgs.quickshell} ipc call shell reload >/dev/null";
       };
     } // lib.genAttrs [ "gtk3" "gtk4" ] (gtk: {
       # Recolours Adwaita and libadwaita through each GTK version's user
