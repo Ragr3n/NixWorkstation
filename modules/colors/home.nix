@@ -66,7 +66,7 @@ in
   config = lib.mkIf cfg.enable {
     home.packages = [ theme (pkgs.writeShellScriptBin "n-theme" ''exec ${lib.getExe theme} "$@"'') ];
 
-    # Fill in the templates on every rebuild; Hyprland and foot need theirs.
+    # Apply theme on every rebuild
     home.activation.colors = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
       run ${lib.getExe theme} --activate || echo "theme: couldn't apply the colour theme" >&2
     '';

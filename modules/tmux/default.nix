@@ -1,8 +1,6 @@
-# tmux: turns on home.nix for every user. Hyprland and minimal-desktop turn it on.
 { config, lib, ... }:
 
 {
-  # Home Manager side; does nothing until turned on below
   imports = [ { home-manager.sharedModules = [ ./home.nix ]; } ];
 
   options.workstation = {

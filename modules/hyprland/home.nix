@@ -1,4 +1,3 @@
-# Links the user's dotfiles (modules/dotfiles) into ~/.config.
 { config, lib, osConfig, pkgs, ... }:
 
 let
@@ -17,7 +16,6 @@ in
       quickshell.source = link "quickshell";
     };
 
-    # XCURSOR_THEME for Hyprland, and the GTK cursor
     home.pointerCursor = {
       enable = true;
       package = pkgs.bibata-cursors;
@@ -26,9 +24,8 @@ in
       gtk.enable = true;
     };
     gtk = {
-      enable = true; # writes the GTK settings that carry the cursor
-      colorScheme = "dark"; # GTK 3 and 4 settings, and dconf color-scheme for portals
-      # adw-gtk3 follows the libadwaita colours that gtk.css sets, so GTK 3 apps get the theme too.
+      enable = true;
+      colorScheme = "dark"; 
       theme = {
         package = pkgs.adw-gtk3;
         name = "adw-gtk3-dark";

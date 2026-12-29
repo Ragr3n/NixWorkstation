@@ -1,4 +1,3 @@
-/* Firefox's interface; restart Firefox to apply. Colours are colors.css variables. */
 @import "colors.css";
 @import "urlbar.css";
 
@@ -16,7 +15,6 @@
     #tabbrowser-tabs {
       border-inline-start: none !important;
     }
-    /* Tabs sit on the bottom edge of the tab bar. */
     .tab-background {
       margin-bottom: 0 !important;
     }

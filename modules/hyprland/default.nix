@@ -1,8 +1,6 @@
-# Hyprland. Log in on the TTY and run `start-hyprland`.
 { config, lib, ... }:
 
 {
-  # Home Manager side; does nothing until turned on below
   imports = [ { home-manager.sharedModules = [ ./home.nix ]; } ];
 
   options.workstation = {
@@ -13,7 +11,6 @@
     programs.hyprland.enable = true;
     hardware.graphics.enable = true;
 
-    # Keyring for apps such as VS Code, unlocked at login
     services.gnome.gnome-keyring.enable = true;
 
     security.rtkit.enable = true;

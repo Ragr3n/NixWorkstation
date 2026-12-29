@@ -34,9 +34,8 @@
     configurationLimit = 10;
   };
 
-  services.qemuGuest.enable = true; # clean shutdown from the host
+  services.qemuGuest.enable = true;
   services.spice-vdagentd.enable = true;
 
-  # The release this host was installed with; never change it.
   system.stateVersion = "27.05";
 }

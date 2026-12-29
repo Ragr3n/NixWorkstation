@@ -1,4 +1,4 @@
-# What every host needs: users, locale, network, Nix.
+# What every host needs: users, locale, network
 { config, inputs, lib, pkgs, ... }:
 
 let
@@ -6,10 +6,10 @@ let
   names = builtins.attrNames cfg.users;
 in
 {
+  # Import home manager module in same folder
   imports = [ { home-manager.sharedModules = [ ./home.nix ]; } ];
 
   options.workstation = {
-    # Other modules add per-user settings here too.
     users = lib.mkOption {
       type = lib.types.attrsOf (lib.types.submodule {
         options = {
@@ -64,22 +64,21 @@ in
     i18n.extraLocaleSettings.LC_TIME = "sv_SE.UTF-8";
     console.keyMap = "sv-latin1";
 
-    # install.sh sets the passwords. Admins get sudo and NetworkManager.
+    # Admins get sudo and NetworkManager.
     users.users = lib.mkMerge [
       (lib.mapAttrs (_: user: {
         isNormalUser = true;
         extraGroups = lib.optionals user.admin [ "wheel" "networkmanager" ];
       }) cfg.users)
-      { root.hashedPassword = "!"; } # no root login, use sudo
+      { root.hashedPassword = "!"; } # no root login
     ];
     security.sudo.execWheelOnly = true;
 
-    # The firewall is on with no open ports; SSH is off unless a host enables it.
     networking.networkmanager.enable = true;
 
     hardware.enableRedistributableFirmware = true;
 
-    # n-<app> for each flake app: `nix run .#<app>` in the checkout, from any folder.
+    # Add possibility to run n-<app> for each flake app
     environment.systemPackages = [ pkgs.git ] ++ map (app:
       pkgs.writeShellScriptBin "n-${app}" ''
         cd ${lib.escapeShellArg cfg.repoPath} 2>/dev/null ||
@@ -87,7 +86,7 @@ in
         exec nix run --option warn-dirty false .#${app} -- "$@"
       '') (lib.attrNames inputs.self.apps.x86_64-linux);
 
-    # Apply this host's config
+    # Alias for rebuilding
     environment.shellAliases.n-rebuild = "sudo nixos-rebuild switch --flake "
       + lib.escapeShellArg "${config.workstation.repoPath}#${config.networking.hostName}";
 

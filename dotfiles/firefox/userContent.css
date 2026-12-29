@@ -1,6 +1,4 @@
-/* Applies to every website, so all but the shared URL bar is limited to Firefox's start pages. */
 @import "colors.css";
-/* The New Tab search box is a copy of the URL bar. */
 @import "urlbar.css";
 
 @-moz-document url("about:newtab"), url("about:home"), url("about:privatebrowsing") {
@@ -8,7 +6,6 @@
     --newtab-background-color: var(--surface) !important;
   }
 
-  /* Shortcut tiles with cut corners, drawn in the background: clip-path would cut their menus. */
   .top-site-outer .tile {
     --cut-border: transparent;
     --cut-page: var(--newtab-background-color);
@@ -36,7 +33,6 @@
     background-repeat: no-repeat !important;
   }
 
-  /* The search box is in a shadow root but follows these variables; ::after draws the cut border. */
   content-search-handoff-ui {
     --content-search-handoff-ui-background-color: var(--surface_container_high) !important;
     --content-search-handoff-ui-color: var(--on_surface) !important;

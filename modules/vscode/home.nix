@@ -1,8 +1,6 @@
-# VS Code with Nix and Python support, coloured by `theme` through the "Matugen" extension.
 { config, lib, osConfig, pkgs, ... }:
 
 let
-  # Writes its theme into its own folder, so it's copied out of the Nix store.
   matugenTheme = pkgs.vscode-utils.extensionFromVscodeMarketplace {
     publisher = "haikalllp";
     name = "matugen-theme";
@@ -18,11 +16,10 @@ in
   };
 
   config = lib.mkIf config.workstation.vscode.enable {
-    home.packages = [ pkgs.nil pkgs.nixfmt ]; # Nix language server and formatter
+    home.packages = [ pkgs.nil pkgs.nixfmt ];
 
     programs.vscode = {
       enable = true;
-      # VS Code can't pick a keyring on Hyprland. A flag, as VS Code writes argv.json.
       package = pkgs.vscode.override {
         commandLineArgs = "--password-store=gnome-libsecret";
       };

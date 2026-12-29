@@ -1,5 +1,3 @@
-# Git for every user, with their name and email from the host:
-#   workstation.users.alice.git = { name = "Alice"; email = "alice@example.com"; };
 { lib, ... }:
 
 {

@@ -1,4 +1,3 @@
-# Ghostty with the theme's font and colours, and keys passed on to tmux.
 { config, lib, osConfig, pkgs, ... }:
 
 let
@@ -6,8 +5,8 @@ let
   font = if theme.enable then theme.fonts.monospace else null;
 in
 {
-  options.workstation = {
-    ghostty.enable = lib.mkEnableOption "Ghostty";
+  options.workstation.ghostty = {
+    enable = lib.mkEnableOption "Ghostty";
   };
 
   config = lib.mkIf config.workstation.ghostty.enable {

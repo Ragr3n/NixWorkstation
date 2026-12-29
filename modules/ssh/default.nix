@@ -1,5 +1,3 @@
-# SSH logins with keys only, for the keys each user lists in the host:
-#   workstation.users.alice.sshKeys = [ "ssh-ed25519 AAAA… alice@laptop" ];
 { config, lib, ... }:
 
 {
@@ -22,7 +20,6 @@
     services.openssh = {
       enable = true;
       settings = {
-        # Stricter than the defaults
         PasswordAuthentication = false;
         KbdInteractiveAuthentication = false;
         PermitRootLogin = "no";

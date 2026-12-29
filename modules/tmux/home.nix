@@ -1,9 +1,3 @@
-# tmux with the colour theme (theme.conf). Keys mostly follow Omarchy's:
-#   prefix    Ctrl+Space or Ctrl+B; prefix q reloads
-#   panes     Ctrl+Enter / Ctrl+Shift+Enter split, Ctrl+Escape close, Ctrl+Up/Down cycle,
-#             Ctrl+Alt+arrows move (+Shift resize)
-#   windows   Alt+1..9, Alt+Left/Right (+Shift move), Ctrl+Shift+T new, Ctrl+Shift+W close
-#   sessions  Alt+Up/Down; prefix C new, R rename, K close
 { config, lib, pkgs, ... }:
 
 let
@@ -17,10 +11,8 @@ in
   config = lib.mkIf config.workstation.tmux.enable {
     programs.tmux = {
       enable = true;
-      # tmux-256color has italics and true colour
       terminal = "tmux-256color";
       escapeTime = 10;
-      # Alt+1 is the first window
       baseIndex = 1;
       keyMode = "vi";
       mouse = true;

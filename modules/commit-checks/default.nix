@@ -1,5 +1,4 @@
 # Pre-commit hook that refuses secrets in the clear (scripts/check-secrets.sh).
-# `git commit --no-verify` skips it.
 { config, lib, pkgs, ... }:
 
 let

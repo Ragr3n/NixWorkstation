@@ -1,4 +1,3 @@
-# Git with the user's name and email from workstation.users.<name>.git
 { config, lib, osConfig, ... }:
 
 {

@@ -1,5 +1,4 @@
-# A VM on a Proxmox VE cluster: `n-nixmoxer <host>` makes it from virtualisation.proxmox and
-# installs it from an ISO of the host's config; `n-deploy <host>` updates it. See README.md.
+# A VM on a Proxmox cluster: See README.md on how to bootstrap and update.
 { config, lib, inputs, ... }:
 
 let
@@ -49,7 +48,7 @@ in
   config = lib.mkIf cfg.enable {
     virtualisation.proxmox = {
       autoInstall = true;
-      onboot = true; # start with the node
+      onboot = true;
 
       # UEFI with systemd-boot, like the other hosts
       bios = "ovmf";

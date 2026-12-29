@@ -1,4 +1,3 @@
-# Secure Boot with Lanzaboote. See "Secure Boot" in README.md for enrolling the keys.
 { config, lib, pkgs, ... }:
 
 {
@@ -11,13 +10,11 @@
       enable = true;
       pkiBundle = "/var/lib/sbctl";
       autoGenerateKeys.enable = true;
-      # Microsoft's keys too, which firmware may be signed with
       autoEnrollKeys.enable = true;
     };
 
-    # Lanzaboote replaces systemd-boot but reads these
     boot.loader.systemd-boot = {
-      editor = false; # else anyone at the keyboard can edit the kernel command line
+      editor = false;
       configurationLimit = 10;
     };
 

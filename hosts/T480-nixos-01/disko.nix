@@ -1,4 +1,3 @@
-# ESP + btrfs, unencrypted: the image is on the T480's encrypted disk. Installing WIPES it.
 let
   subvolume = mountpoint: {
     inherit mountpoint;
@@ -8,7 +7,7 @@ in
 {
   disko.devices.disk.main = {
     type = "disk";
-    device = "/dev/vda"; # the VM's virtio disk
+    device = "/dev/vda";
     content = {
       type = "gpt";
       partitions = {

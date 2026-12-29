@@ -1,5 +1,3 @@
-# Firefox with uBlock Origin and Bitwarden, kept installed by policy, and chrome/ linked to
-# dotfiles/firefox.
 { config, lib, ... }:
 
 let
@@ -13,8 +11,8 @@ let
   };
 in
 {
-  options.workstation = {
-    firefox.enable = lib.mkEnableOption "Firefox with uBlock Origin, Bitwarden and userChrome.css";
+  options.workstation.firefox = {
+    enable = lib.mkEnableOption "Firefox with uBlock Origin, Bitwarden and userChrome.css";
   };
 
   config = lib.mkIf config.workstation.firefox.enable {
@@ -41,7 +39,6 @@ in
 
     home.file."${profile}/chrome".source = config.lib.file.mkOutOfStoreSymlink dir;
 
-    # Written by `theme`; restart Firefox to see it
     workstation.colors.templates.firefox = {
       template = ./colors.css;
       target = "${dir}/colors.css";

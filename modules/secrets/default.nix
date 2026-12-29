@@ -1,5 +1,3 @@
-# sops-nix secrets, decrypted at boot into /run/secrets/<name>, for post-quantum age keys only
-# (age1pq1…, ML-KEM-768 + X25519). Each host makes its key on its first rebuild; see README.md.
 { config, lib, pkgs, ... }:
 
 let
@@ -9,7 +7,6 @@ let
   keyFile = "/var/lib/sops-nix/key.txt";
 
   postQuantum = key: lib.hasPrefix "age1pq1" key;
-  # Empty counts as missing: `age-keygen -y > age.pub` makes the file even when it fails.
   pubText = if builtins.pathExists pubFile then lib.trim (builtins.readFile pubFile) else "";
   pub = if pubText == "" then null else pubText;
 
@@ -20,7 +17,6 @@ let
   otherKinds = builtins.filter (kind: (meta.${kind} or null) != null && meta.${kind} != [ ])
     [ "pgp" "kms" "gcp_kms" "azure_kv" "hc_vault" ];
 
-  # Only values are encrypted, marked with their type. sops-nix only hands out strings.
   entries = prefix: value:
     if builtins.isAttrs value then
       lib.concatLists (lib.mapAttrsToList (name: entries "${prefix}${name}/") value)
@@ -39,16 +35,14 @@ in
   config = lib.mkIf config.workstation.secrets.enable {
     sops = {
       defaultSopsFile = lib.mkIf (contents != null) file;
-      defaultSopsFormat = "json"; # so Nix can read it
+      defaultSopsFormat = "json";
       age = {
         inherit keyFile;
         generateKey = true;
-        # Instead of the SSH host keys, which are X25519 only.
         sshKeyPaths = [ ];
       };
       gnupg.sshKeyPaths = [ ];
 
-      # Every string in the file, readable by root.
       secrets = lib.listToAttrs (map (e: lib.nameValuePair e.name { }) usable);
     };
 
@@ -57,8 +51,6 @@ in
 
     environment.systemPackages = [ pkgs.sops pkgs.age ];
 
-    # sops-nix only makes the key once a secret exists, so make it here on the first rebuild.
-    # The public half is world-readable, for `n-secrets`.
     system.activationScripts.sops-host-key = lib.stringAfter [ "specialfs" ] ''
       if [ ! -f ${keyFile} ]; then
         echo "making this host's secrets key, ${keyFile}"

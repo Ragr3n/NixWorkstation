@@ -1,4 +1,3 @@
-# ESP + btrfs, unencrypted so it boots unattended. nixmoxer's installer WIPES it.
 let
   subvolume = mountpoint: {
     inherit mountpoint;
@@ -8,7 +7,7 @@ in
 {
   disko.devices.disk.main = {
     type = "disk";
-    device = "/dev/sda"; # scsi0 (modules/proxmox-guest)
+    device = "/dev/sda";
     content = {
       type = "gpt";
       partitions = {

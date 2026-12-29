@@ -1,4 +1,3 @@
-# Applies the host's fonts and icons to GTK (where gtk.enable is on) and Quickshell.
 { config, lib, osConfig, ... }:
 
 let
@@ -18,7 +17,6 @@ in
     })
     (lib.mkIf (cfg.icons != null) {
       gtk.iconTheme = { inherit (cfg.icons) package name; };
-      # Quickshell's icon theme, read at login
       home.sessionVariables.QS_ICON_THEME = cfg.icons.name;
     })
   ]);

@@ -1,4 +1,3 @@
-# Fonts and icon pack for the desktop, set per host. Set one to null to keep apps' defaults.
 { config, lib, pkgs, ... }:
 
 let
@@ -19,7 +18,6 @@ let
   };
 in
 {
-  # Does nothing until turned on below
   imports = [ { home-manager.sharedModules = [ ./home.nix ]; } ];
 
   options.workstation = {
@@ -65,7 +63,6 @@ in
   };
 
   config = lib.mkIf cfg.enable (lib.mkMerge [
-    # Users can opt out with workstation.theme.enable = false.
     { home-manager.sharedModules = [ { workstation.theme.enable = lib.mkDefault true; } ]; }
     (lib.mkIf (cfg.fonts.sansSerif != null) {
       fonts.packages = [ cfg.fonts.sansSerif.package ];
