@@ -21,24 +21,21 @@
 # For the repo owner, templates and themes are read from the checkout, so
 # `theme reload` applies an edit without a rebuild; other users get the copy
 # from their last rebuild.
-{ config, lib, osConfig, pkgs, inputs, ... }:
+{ config, lib, osConfig, pkgs, ... }:
 
 let
   cfg = config.workstation.colors;
-  owner = config.home.username == osConfig.workstation.repoOwner;
   # A file in this repo: in the checkout for the owner, else in the Nix store.
-  live = path:
-    if owner then osConfig.workstation.repoPath + lib.removePrefix "${inputs.self}" (toString path)
-    else "${path}";
+  inherit (config.lib.workstation) repoFile;
 
   manifest = pkgs.writeText "theme-manifest.json" (builtins.toJSON {
-    themes = live ./themes;
+    themes = repoFile ./themes;
     wallpapers = "${config.workstation.dotfiles}/quickshell/wallpapers";
     default = cfg.theme;
     templates = lib.mapAttrsToList (name: t: {
       inherit name;
       inherit (t) target reload;
-      template = live t.template;
+      template = repoFile t.template;
     }) cfg.templates;
   });
 
