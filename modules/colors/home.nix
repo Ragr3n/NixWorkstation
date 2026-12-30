@@ -66,6 +66,18 @@ in
   config = lib.mkIf cfg.enable {
     home.packages = [ theme (pkgs.writeShellScriptBin "n-theme" ''exec ${lib.getExe theme} "$@"'') ];
 
+    # theme <Tab>: the themes, reload and import; import <Tab>: files
+    programs.bash.initExtra = ''
+      _theme() {
+        if [ "$COMP_CWORD" -eq 1 ]; then
+          mapfile -t COMPREPLY < <(compgen -W "$(${lib.getExe theme} 2>/dev/null | tr -d '*') reload import" -- "''${COMP_WORDS[1]}")
+        elif [ "$COMP_CWORD" -eq 2 ] && [ "''${COMP_WORDS[1]}" = import ]; then
+          mapfile -t COMPREPLY < <(compgen -f -- "''${COMP_WORDS[2]}")
+        fi
+      }
+      complete -o filenames -F _theme theme n-theme
+    '';
+
     # Apply theme on every rebuild
     home.activation.colors = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
       run ${lib.getExe theme} --activate || echo "theme: couldn't apply the colour theme" >&2
