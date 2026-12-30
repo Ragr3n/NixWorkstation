@@ -1,6 +1,6 @@
 # Edits secrets after syncing keys (host keys to hosts/<host>/age.pub, .sops.yaml, re-encryption):
 #   n-secrets [<host>]   a host's secrets/<host>.json (default: this host)
-#   n-secrets people     secrets/people.json: people's keys only, for tools like n-nixmoxer
+#   n-secrets people     secrets/people.json: people's keys only, for tools like n-bootstrap-vm
 #   n-secrets sync       only sync the keys
 # Post-quantum age keys (age1pq1…) only. .sops.yaml is JSON, which sops reads as YAML.
 
@@ -80,7 +80,7 @@ file=secrets/$target.json
 sops edit "$file" || [ $? -eq 200 ]
 [ -e "$file" ] && git add "$file"
 if [ "$target" = people ]; then
-  echo "saved; no host decrypts it. n-nixmoxer reads its \"proxmox\" section"
+  echo "saved; no host decrypts it. n-bootstrap-vm reads its \"proxmox\" section"
 elif [ "$target" = "$this" ]; then
   echo "rebuild to apply (n-rebuild); each string appears in /run/secrets/<name>"
 else

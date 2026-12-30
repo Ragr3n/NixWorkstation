@@ -1,4 +1,4 @@
-# KVM VMs through libvirt; make them in virt-manager.
+# KVM VMs through libvirt: workstation.virtualisation.vms, made with `n-bootstrap-vm <name>`.
 { config, lib, pkgs, ... }:
 
 let
@@ -17,7 +17,7 @@ let
       if [ "$state" = "shut off" ]; then
         virsh start "$1"
       fi
-      # --attach: virt-manager's VMs only show their display through libvirt.
+      # --attach: libvirt VMs only show their display through libvirt.
       # -s: Ctrl+Alt+F<n> switches the host's TTY instead of reaching the VM.
       exec cage -s -- virt-viewer --attach --full-screen --wait "$1"
     '';
@@ -25,49 +25,118 @@ let
 in
 {
   options.workstation = {
-    virtualisation.enable = lib.mkEnableOption "libvirt and virt-manager";
-  };
+    virtualisation = {
+      enable = lib.mkEnableOption "libvirt and virt-manager";
 
-  config = lib.mkIf config.workstation.virtualisation.enable {
-    virtualisation.libvirtd = {
-      enable = true;
-      onBoot = "ignore"; # only start VMs marked autostart
-      onShutdown = "shutdown";
-      qemu = {
-        package = pkgs.qemu_kvm;
-        runAsRoot = false;
-        swtpm.enable = true; # virtual TPM, required by Windows 11
+      vms = lib.mkOption {
+        type = lib.types.attrsOf (lib.types.submodule {
+          options = {
+            memory = lib.mkOption {
+              type = lib.types.ints.positive;
+              default = 4096;
+              description = "Memory, in MiB.";
+            };
+            cores = lib.mkOption {
+              type = lib.types.ints.positive;
+              default = 2;
+              description = "Virtual CPUs.";
+            };
+            diskSize = lib.mkOption {
+              type = lib.types.ints.positive;
+              default = 32;
+              description = "Size of the VM's disk, in GiB.";
+            };
+            gl = lib.mkOption {
+              type = lib.types.bool;
+              default = false;
+              description = "3D acceleration through the host's GPU, which Hyprland needs. A little less isolated.";
+            };
+            secureBoot = lib.mkOption {
+              type = lib.types.bool;
+              default = false;
+              description = "UEFI Secure Boot with Microsoft's keys, which Windows 11 needs; NixOS VMs boot without it.";
+            };
+            iso = lib.mkOption {
+              type = lib.types.nullOr lib.types.str;
+              default = null;
+              example = "/var/lib/libvirt/images/Win11.iso";
+              description = "ISO to install from by hand. Null: the VM is hosts/<name>, which installs itself.";
+            };
+            extraIsos = lib.mkOption {
+              type = lib.types.listOf lib.types.str;
+              default = [ ];
+              example = [ "/var/lib/libvirt/images/virtio-win.iso" ];
+              description = "More CD-ROMs, such as the virtio-win drivers.";
+            };
+            osVariant = lib.mkOption {
+              type = lib.types.str;
+              default = "nixos-unstable";
+              example = "win11";
+              description = "libosinfo name of the system, which picks virt-install's defaults.";
+            };
+          };
+        });
+        default = { };
+        description = ''
+          VMs `n-bootstrap-vm <name>` makes on this machine. Settings apply only when the VM is made.
+        '';
       };
     };
-    virtualisation.spiceUSBRedirection.enable = true;
-
-    # NixOS installs libvirt's default network but never starts it.
-    systemd.services.libvirt-default-network = {
-      description = "libvirt's default NAT network";
-      requires = [ "libvirtd.service" ];
-      after = [ "libvirtd.service" ];
-      wantedBy = [ "multi-user.target" ];
-      path = [ config.virtualisation.libvirtd.package ];
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
-      };
-      script = ''
-        virsh -c qemu:///system net-list --name | grep -qx default ||
-          virsh -c qemu:///system net-start default
-      '';
-    };
-
-    programs.virt-manager.enable = true;
-    environment.systemPackages = [ vm pkgs.virt-viewer ];
-    users.users = lib.mapAttrs (_: user: {
-      extraGroups = lib.optionals user.admin [ "libvirtd" ];
-    }) config.workstation.users;
-
-    # Copy-on-write makes VM disks slow on btrfs
-    systemd.tmpfiles.rules = [
-      "d /var/lib/libvirt/images 0711 root root -"
-      "h /var/lib/libvirt/images - - - - +C"
-    ];
   };
+
+  config = lib.mkMerge [
+    {
+      # This host's unattended installer, for `n-bootstrap-vm` on the machine that runs it
+      system.build.vmInstaller =
+        (pkgs.nixos (import ./installer.nix { inherit config; })).config.system.build.isoImage;
+    }
+
+    (lib.mkIf config.workstation.virtualisation.enable {
+      assertions = lib.mapAttrsToList (name: vm: {
+        assertion = vm.iso != null || builtins.pathExists (../../hosts + "/${name}");
+        message = "workstation.virtualisation.vms.${name}: set iso, or add hosts/${name} for a NixOS VM.";
+      }) config.workstation.virtualisation.vms;
+
+      virtualisation.libvirtd = {
+        enable = true;
+        onBoot = "ignore"; # only start VMs marked autostart
+        onShutdown = "shutdown";
+        qemu = {
+          package = pkgs.qemu_kvm;
+          runAsRoot = false;
+          swtpm.enable = true; # virtual TPM, required by Windows 11
+        };
+      };
+      virtualisation.spiceUSBRedirection.enable = true;
+
+      # NixOS installs libvirt's default network but never starts it.
+      systemd.services.libvirt-default-network = {
+        description = "libvirt's default NAT network";
+        requires = [ "libvirtd.service" ];
+        after = [ "libvirtd.service" ];
+        wantedBy = [ "multi-user.target" ];
+        path = [ config.virtualisation.libvirtd.package ];
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+        };
+        script = ''
+          virsh -c qemu:///system net-list --name | grep -qx default ||
+            virsh -c qemu:///system net-start default
+        '';
+      };
+
+      programs.virt-manager.enable = true;
+      environment.systemPackages = [ vm pkgs.virt-viewer ];
+      users.users = lib.mapAttrs (_: user: {
+        extraGroups = lib.optionals user.admin [ "libvirtd" ];
+      }) config.workstation.users;
+
+      # Copy-on-write makes VM disks slow on btrfs
+      systemd.tmpfiles.rules = [
+        "d /var/lib/libvirt/images 0711 root root -"
+        "h /var/lib/libvirt/images - - - - +C"
+      ];
+    })
+  ];
 }

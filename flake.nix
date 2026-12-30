@@ -106,12 +106,24 @@
               text = builtins.readFile ./scripts/secrets.sh;
             });
 
-          nixmoxer = app "Make a host's VM on its Proxmox cluster and install it"
+          bootstrap-vm = app "Make a VM on libvirt or Proxmox and install it"
             (pkgs.writeShellApplication {
-              name = "nixmoxer";
-              runtimeInputs = [ pkgs.git pkgs.jq pkgs.sops
-                inputs.proxmox-nixos.packages.x86_64-linux.nixmoxer ];
-              text = builtins.readFile ./scripts/nixmoxer.sh;
+              name = "bootstrap-vm";
+              runtimeInputs = [
+                pkgs.git
+                (pkgs.writeShellApplication {
+                  name = "proxmox-vm";
+                  runtimeInputs = [ pkgs.git pkgs.jq pkgs.sops
+                    inputs.proxmox-nixos.packages.x86_64-linux.nixmoxer ];
+                  text = builtins.readFile ./scripts/proxmox-vm.sh;
+                })
+                (pkgs.writeShellApplication {
+                  name = "libvirt-vm";
+                  runtimeInputs = [ pkgs.git pkgs.jq pkgs.libvirt pkgs.virt-manager pkgs.virt-viewer ];
+                  text = builtins.readFile ./scripts/libvirt-vm.sh;
+                })
+              ];
+              text = builtins.readFile ./scripts/bootstrap-vm.sh;
             });
 
           deploy = app "Build a host here and switch it to the build over SSH"

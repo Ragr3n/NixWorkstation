@@ -16,7 +16,7 @@ in
       example = "home";
       description = ''
         Which cluster in the "proxmox" section of secrets/people.json
-        `n-nixmoxer` makes the VM on. Null: the only one there.
+        `n-bootstrap-vm` makes the VM on. Null: the only one there.
       '';
     };
 

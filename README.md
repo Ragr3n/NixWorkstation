@@ -98,40 +98,41 @@ In the firmware (F1), also:
 
 ## 3. Create the VMs
 
-Start the default network once, then open virt-manager from sway (`Super+V`):
+The T480's VMs are listed in `hosts/T480/default.nix`, under `workstation.virtualisation.vms`. Make one on the
+T480 with:
 
 ```sh
-virsh -c qemu:///system net-autostart default
-virsh -c qemu:///system net-start default
+n-bootstrap-vm T480-nixos-01
 ```
 
-Put the ISOs in `/var/lib/libvirt/images`. In both cases, tick **Customize configuration before install**.
+A VM without an `iso` is the NixOS host of the same name. `n-bootstrap-vm` builds an installer from the host's config
+and makes the VM with `virt-install`. The installer wipes the disk with the host's `disko.nix` (which must use
+`/dev/vda`), installs the host, asks on the VM's screen for each user's password and reboots into the system. In sway
+the VM's screen opens by itself; on a TTY, watch it with `vm <name>` on another TTY. Then log in and run
+`start-hyprland`.
 
-### T480-nixos-01
+A VM with an `iso` boots it, to install by hand. For Windows, put its ISO and the
+[virtio-win ISO](https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/stable-virtio/) in
+`/var/lib/libvirt/images`:
 
-| Setting | Value |
-|---|---|
-| Firmware | UEFI, without Secure Boot |
-| Disk | bus VirtIO (it must be `/dev/vda`), 60 GiB or more |
-| Display | Spice, listen type **None**, OpenGL on |
-| Video | Virtio, 3D acceleration on (Hyprland needs it) |
-
-Boot the NixOS ISO in the VM, copy this repo in, and run `sudo ./scripts/install.sh T480-nixos-01`. After the
-reboot, log in and run `start-hyprland`.
-
-3D acceleration gives the VM access to the laptop's GPU driver, so it's a little less isolated.
-
-### Windows
-
-| Setting | Value |
-|---|---|
-| Firmware | UEFI **with** Secure Boot |
-| TPM | emulated, version 2.0 |
-| Disk and network | VirtIO |
-| Extra CD-ROM | the [virtio-win ISO](https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/stable-virtio/) |
+```nix
+vms.windows = {
+  iso = "/var/lib/libvirt/images/Win11.iso";
+  extraIsos = [ "/var/lib/libvirt/images/virtio-win.iso" ];
+  osVariant = "win11";
+  secureBoot = true;
+  memory = 8192;
+  cores = 4;
+  diskSize = 80;
+};
+```
 
 Windows setup shows no disk until you choose **Load driver** and pick `viostor` from the virtio-win CD. Once
 Windows runs, install `virtio-win-guest-tools.exe` from the same CD.
+
+The settings only apply when a VM is made; change it in virt-manager (`Super+V` in sway) afterwards. `n-bootstrap-vm`
+asks before replacing a VM of the same name, which deletes its disk. `gl = true` gives the VM 3D acceleration through
+the laptop's GPU driver, which Hyprland needs; it's a little less isolated.
 
 ### Keep the VMs apart
 
@@ -160,11 +161,10 @@ sudo nixos-rebuild switch --flake path:.
 ```
 
 `n-rebuild` does the switch from any folder. The repo's other tools work from any folder too, as `n-<name>`:
-`n-theme`, `n-secrets`, `n-new-module`, `n-nixmoxer` and `n-deploy`. Each runs `nix run .#<name>` in the checkout,
+`n-theme`, `n-secrets`, `n-new-module`, `n-bootstrap-vm` and `n-deploy`. Each runs `nix run .#<name>` in the checkout,
 so a new app in `flake.nix` gets its `n-` command on the next rebuild.
 
-The VMs themselves aren't described in this repo. Back up `/var/lib/libvirt` if you want to keep them, and run
-`virsh dumpxml <name>` to save a VM's settings.
+The VMs' disks aren't in this repo: back up `/var/lib/libvirt/images` if you want to keep them.
 
 ### Colour themes
 
@@ -202,10 +202,10 @@ checkout apply with `theme reload`, without a rebuild.
 ## VMs on the Proxmox cluster
 
 A host with `workstation.proxmox-guest.enable = true` is a VM on the Proxmox VE cluster, made by
-[nixmoxer](https://github.com/SaumonNet/proxmox-nixos) from its config:
+`n-bootstrap-vm` with [nixmoxer](https://github.com/SaumonNet/proxmox-nixos) from its config:
 
 ```sh
-n-nixmoxer pve-nixos-01               # make the VM; it installs itself and reboots
+n-bootstrap-vm pve-nixos-01           # make the VM; it installs itself and reboots
 n-deploy pve-nixos-01                 # later: build here, switch the VM over SSH
 n-deploy pve-nixos-01 robin@10.0.0.5  # the same, when its name doesn't resolve
 ```
@@ -248,7 +248,7 @@ Then run `n-secrets people` and add one entry per cluster, under a name of your 
 
 Each value is a string; `verify_ssl` is `"0"` for Proxmox's self-signed certificate. The cluster names aren't
 encrypted, only the settings. A host picks its cluster with `workstation.proxmox-guest.cluster = "home";`;
-`n-nixmoxer --cluster lab <host>` overrides it, and with only one cluster in the file that one is used.
+`n-bootstrap-vm --cluster lab <host>` overrides it, and with only one cluster in the file that one is used.
 Without a `proxmox` section, nixmoxer falls back to `~/.config/nixmoxer.conf` (kept out of git).
 
 The VM's users log in over SSH with the keys in `workstation.users.<name>.sshKeys`, and have no password, so sudo

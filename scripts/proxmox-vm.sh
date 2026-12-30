@@ -1,12 +1,13 @@
-# n-nixmoxer [--cluster <name>] [--node <node>] <host>: makes a host's VM on its Proxmox cluster.
+# proxmox-vm [--cluster <name>] [--node <node>] <host>: makes a host's VM on its Proxmox cluster with
+# nixmoxer. Run by n-bootstrap-vm.
 # Cluster settings are in secrets/people.json (n-secrets people):
 #   { "proxmox": { "<cluster>": { "host": "pve.lan:8006", "user": "nixmoxer@pve",
 #       "token_name": "deploy", "token_value": "…", "verify_ssl": "1" } } }
 # They reach nixmoxer as PROXMOX_* variables, never written to disk. Without them nixmoxer
 # reads ~/.config/nixmoxer.conf.
 
-fail() { echo "nixmoxer: $*" >&2; exit 1; }
-usage="usage: n-nixmoxer [--cluster <name>] [--node <node>] <host>"
+fail() { echo "bootstrap-vm: $*" >&2; exit 1; }
+usage="usage: n-bootstrap-vm [--cluster <name>] [--node <node>] <host>"
 
 cd "$(git rev-parse --show-toplevel)"
 
@@ -38,7 +39,7 @@ if [ -e "$file" ] && jq -e 'has("proxmox")' "$file" >/dev/null; then
   [[ $cluster =~ ^[A-Za-z0-9_.-]+$ ]] || fail "cluster names are letters, digits, '.', '_' and '-'"
   jq -e --arg c "$cluster" '.proxmox | has($c)' "$file" >/dev/null ||
     fail "no cluster '$cluster' in $file; it has: ${clusters[*]}"
-  echo "nixmoxer: making $host on cluster $cluster" >&2
+  echo "bootstrap-vm: making $host on Proxmox cluster $cluster" >&2
 
   settings=$(sops decrypt --extract "[\"proxmox\"][\"$cluster\"]" "$file")
   while IFS=$'\t' read -r key value; do
