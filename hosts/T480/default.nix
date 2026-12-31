@@ -15,11 +15,20 @@
     virtualisation = {
       enable = true;
       # Made with `n-bootstrap-vm <name>`; settings apply only when a VM is made
-      vms.T480-nixos-01 = {
-        memory = 12288;
-        cores = 4;
-        diskSize = 120;
-        gl = true; # Hyprland needs it
+      vms = {
+        T480-nixos-01 = {
+          memory = 12288;
+          cores = 4;
+          diskSize = 120;
+          gl = true; # Hyprland needs it
+        };
+        # Moonlight only
+        T480-nixos-02 = {
+          memory = 4096;
+          cores = 4; # the stream is decoded on the CPU
+          diskSize = 20;
+          gl = true;
+        };
       };
     };
     minimal-desktop.enable = true;

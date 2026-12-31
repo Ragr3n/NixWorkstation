@@ -1,12 +1,13 @@
 # NixWorkstation2
 
-A minimal NixOS laptop (`T480`) with disk encryption and Secure Boot. It hosts a NixOS VM (`T480-nixos-01`) and a
-Windows VM. VMs on a separate Proxmox VE cluster, such as `pve-nixos-01`, are made from the same repo.
+A minimal NixOS laptop (`T480`) with disk encryption and Secure Boot. It hosts two NixOS VMs (`T480-nixos-01`, and
+`T480-nixos-02` for remote play) and a Windows VM. VMs on a separate Proxmox VE cluster, such as `pve-nixos-01`, are made from the same repo.
 
 | Host | Channel | Runs |
 |---|---|---|
 | `T480` | NixOS 26.11 (stable) | libvirt, virt-manager, sway |
 | `T480-nixos-01` | unstable | Hyprland, Quickshell |
+| `T480-nixos-02` | NixOS 26.11 (stable) | Moonlight, full screen |
 | `pve-nixos-01` | NixOS 26.11 (stable) | headless server, a VM on the Proxmox cluster |
 
 ```
@@ -133,6 +134,18 @@ Windows runs, install `virtio-win-guest-tools.exe` from the same CD.
 The settings only apply when a VM is made; change it in virt-manager (`Super+V` in sway) afterwards. `n-bootstrap-vm`
 asks before replacing a VM of the same name, which deletes its disk. `gl = true` gives the VM 3D acceleration through
 the laptop's GPU driver, which Hyprland needs; it's a little less isolated.
+
+### Remote play
+
+`T480-nixos-02` only runs [Moonlight](https://moonlight-stream.org), full screen, for games streamed from a PC running
+Sunshine. Make it with `n-bootstrap-vm T480-nixos-02`, then show it with `vm T480-nixos-02` from a TTY.
+
+- The VM is behind libvirt's NAT, so Moonlight can't find the PC by itself: choose **Add PC manually**, give its IP
+  address, and pair with the PIN in Sunshine's web page.
+- Plug the gamepad into the T480 and pick it under **USB device selection** in virt-viewer's toolbar, at the top of
+  the screen. A gamepad paired with the T480 over Bluetooth can't be passed through; use a cable or a USB dongle.
+- The VM decodes the stream on the CPU, so 1080p at 60 fps or lower works best.
+- For a login prompt in the VM, for updates and the like, send it Ctrl+Alt+F2 from virt-viewer's **Send key** menu.
 
 ### Keep the VMs apart
 
