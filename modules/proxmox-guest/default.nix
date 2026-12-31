@@ -43,6 +43,24 @@ in
       default = null;
       description = "VLAN tag for the VM's network card, or null for none.";
     };
+
+    gpu = lib.mkOption {
+      type = lib.types.nullOr (lib.types.strMatching "[A-Za-z0-9_-]+");
+      default = null;
+      example = "nvidia";
+      description = ''
+        A PCI resource mapping in Proxmox (Datacenter → Resource Mappings) to pass through as the
+        VM's screen, in place of Proxmox's own. The API token needs Mapping.Use on it.
+      '';
+    };
+  };
+
+  # nixmoxer's own hostpci can't be used: it fails unless every one of its settings is set.
+  # nixmoxer sends this string to the Proxmox API as it is.
+  options.virtualisation.proxmox.hostpci0 = lib.mkOption {
+    type = lib.types.nullOr lib.types.str;
+    default = null;
+    internal = true;
   };
 
   config = lib.mkIf cfg.enable {
@@ -69,6 +87,9 @@ in
 
       # Clean shutdown and IP address in Proxmox
       agent.enabled = true;
+
+      # x-vga: the GPU is the VM's screen, so the installer and boot show on its monitor
+      hostpci0 = lib.mkIf (cfg.gpu != null) "mapping=${cfg.gpu},x-vga=1";
     };
 
     services.qemuGuest.enable = true;

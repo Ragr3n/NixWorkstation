@@ -1,7 +1,7 @@
 # NixWorkstation2
 
 A minimal NixOS laptop (`T480`) with disk encryption and Secure Boot. It hosts two NixOS VMs (`T480-nixos-01`, and
-`T480-nixos-02` for remote play) and a Windows VM. VMs on a separate Proxmox VE cluster, such as `pve-nixos-01`, are made from the same repo.
+`T480-nixos-02` for remote play) and a Windows VM. VMs on a separate Proxmox VE cluster, such as `pve-nixos-01`, and `pve-nixos-05` for games, are made from the same repo.
 
 | Host | Channel | Runs |
 |---|---|---|
@@ -9,6 +9,7 @@ A minimal NixOS laptop (`T480`) with disk encryption and Secure Boot. It hosts t
 | `T480-nixos-01` | unstable | Hyprland, Quickshell |
 | `T480-nixos-02` | NixOS 26.11 (stable) | Moonlight, full screen |
 | `pve-nixos-01` | NixOS 26.11 (stable) | headless server, a VM on the Proxmox cluster |
+| `pve-nixos-05` | NixOS 26.11 (stable) | Steam in gamescope, streamed by Sunshine; NVIDIA GPU passed through |
 
 ```
 flake.nix               inputs and channels; turns every folder in hosts/ into a host
@@ -241,7 +242,7 @@ them to nixmoxer as `PROXMOX_<KEY>` variables, so they're never written out in t
 the root password, e.g. made on each cluster with:
 
 ```sh
-pveum role add NixMoxer -privs "VM.Allocate VM.Audit VM.Config.CDROM VM.Config.CPU VM.Config.Disk VM.Config.HWType VM.Config.Memory VM.Config.Network VM.Config.Options VM.PowerMgmt Datastore.AllocateSpace Datastore.AllocateTemplate Datastore.Audit Sys.Audit SDN.Use"
+pveum role add NixMoxer -privs "VM.Allocate VM.Audit VM.Config.CDROM VM.Config.CPU VM.Config.Disk VM.Config.HWType VM.Config.Memory VM.Config.Network VM.Config.Options VM.PowerMgmt Datastore.AllocateSpace Datastore.AllocateTemplate Datastore.Audit Sys.Audit SDN.Use Mapping.Use"
 pveum user add nixmoxer@pve
 pveum aclmod / -user nixmoxer@pve -role NixMoxer
 pveum user token add nixmoxer@pve deploy --privsep 0   # prints the token's value once
@@ -279,6 +280,24 @@ ssh pve-nixos-01 cat /var/lib/sops-nix/key.pub > hosts/pve-nixos-01/age.pub
 n-secrets pve-nixos-01
 n-deploy pve-nixos-01
 ```
+
+### Gaming VM
+
+`pve-nixos-05` logs straight in to Steam's Big Picture in gamescope, on the monitor plugged into its NVIDIA GPU, and
+streams it with [Sunshine](https://github.com/LizardByte/Sunshine) to Moonlight on the T480 or `T480-nixos-02`
+(`modules/game-stream`). The GPU is passed through with `workstation.proxmox-guest.gpu`, the name of a PCI resource
+mapping. Once, on the node `pve`:
+
+1. Turn on the IOMMU (`intel_iommu=on` on Intel CPUs) and check the GPU is in its own IOMMU group.
+2. In Datacenter → Resource Mappings, add a PCI mapping called `nvidia` with the GPU's functions (video and audio).
+3. Let the API token use it: `pveum aclmod /mapping/pci/nvidia -user nixmoxer@pve -role PVEMappingUser`.
+
+Then `n-bootstrap-vm pve-nixos-05`. The installer and Steam show on the GPU's monitor, which Sunshine also captures, so
+leave it plugged in (or use a dummy plug). Pair Moonlight: open `https://pve-nixos-05:47990`, create Sunshine's login,
+add the VM in Moonlight and type its PIN into Sunshine. Stream **Desktop**, which is Steam.
+
+The VM is Proxmox's default machine type, i440fx. If NVIDIA's driver doesn't start (`journalctl -k | grep -i nvidia`),
+set Machine to q35 in Proxmox, tick PCI-Express on the GPU, and restart the VM.
 
 ## Secrets
 
