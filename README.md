@@ -161,6 +161,7 @@ vm T480-nixos-01     # or: one VM full screen, without a desktop
 vm list              # every VM; vm stop <name> shuts one down, vm stop -f <name> pulls the plug
 moonlight            # remote play on the T480 itself; full screen from a TTY, a window in sway
 nmtui                # Wi-Fi
+bluetui              # Bluetooth: pair controllers and headphones
 ```
 
 In sway: `Super+Enter` terminal, `Super+V` virt-manager, `Super+L` lock, `Super+Shift+E` exit.

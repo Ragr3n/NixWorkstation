@@ -38,6 +38,7 @@
     ghostty.enable = true;
     starship.enable = true;
     moonlight.enable = true;
+    bluetooth.enable = true;
   };
 
   nixpkgs.hostPlatform = "x86_64-linux";
