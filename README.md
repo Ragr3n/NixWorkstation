@@ -139,6 +139,7 @@ the laptop's GPU driver, which Hyprland needs; it's a little less isolated.
 
 `T480-nixos-02` only runs [Moonlight](https://moonlight-stream.org), full screen, for games streamed from a PC running
 Sunshine. Make it with `n-bootstrap-vm T480-nixos-02`, then show it with `vm T480-nixos-02` from a TTY.
+Running `moonlight` on the T480 itself streams more smoothly, since the laptop's GPU decodes the video there.
 
 - The VM is behind libvirt's NAT, so Moonlight can't find the PC by itself: choose **Add PC manually**, give its IP
   address, and pair with the PIN in Sunshine's web page.
@@ -157,6 +158,8 @@ VMs on the `default` network can reach each other. To separate them, add a secon
 ```sh
 sway                 # desktop on the T480
 vm T480-nixos-01     # or: one VM full screen, without a desktop
+vm list              # every VM; vm stop <name> shuts one down, vm stop -f <name> pulls the plug
+moonlight            # remote play on the T480 itself; full screen from a TTY, a window in sway
 nmtui                # Wi-Fi
 ```
 

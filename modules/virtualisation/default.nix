@@ -2,25 +2,60 @@
 { config, lib, pkgs, ... }:
 
 let
-  # `vm <name>`: one VM full screen from a TTY
-  vm = pkgs.writeShellApplication {
+  # vm <name>             one VM full screen, from a TTY or a desktop
+  # vm list               every VM and whether it runs
+  # vm stop [-f] <name>   shut a VM down; -f pulls the plug
+  vm = pkgs.symlinkJoin {
     name = "vm";
-    runtimeInputs = [ config.virtualisation.libvirtd.package pkgs.cage pkgs.virt-viewer ];
-    text = ''
-      export LIBVIRT_DEFAULT_URI=qemu:///system LC_ALL=C
-      if [ $# -ne 1 ]; then
-        echo "usage: vm <name>"
-        virsh list --all
-        exit 1
-      fi
-      state=$(virsh domstate "$1")
-      if [ "$state" = "shut off" ]; then
-        virsh start "$1"
-      fi
-      # --attach: libvirt VMs only show their display through libvirt.
-      # -s: Ctrl+Alt+F<n> switches the host's TTY instead of reaching the VM.
-      exec cage -s -- virt-viewer --attach --full-screen --wait "$1"
-    '';
+    meta.mainProgram = "vm";
+    paths = [
+      (pkgs.writeShellApplication {
+        name = "vm";
+        runtimeInputs = [ config.virtualisation.libvirtd.package pkgs.cage pkgs.virt-viewer ];
+        text = ''
+          export LIBVIRT_DEFAULT_URI=qemu:///system LC_ALL=C
+          usage="usage: vm <name> | vm list | vm stop [-f] <name>"
+          case ''${1:-} in
+            -h | --help) echo "$usage" ;;
+            "")
+              echo "$usage" >&2
+              virsh list --all
+              exit 1 ;;
+            list)
+              [ $# -eq 1 ] || { echo "$usage" >&2; exit 1; }
+              exec virsh list --all ;;
+            stop)
+              if [ "''${2:-}" = -f ] && [ $# -eq 3 ]; then
+                exec virsh destroy "$3"
+              fi
+              [ $# -eq 2 ] || { echo "$usage" >&2; exit 1; }
+              exec virsh shutdown "$2" ;;
+            *)
+              [ $# -eq 1 ] || { echo "$usage" >&2; exit 1; }
+              if [ "$(virsh domstate "$1")" = "shut off" ]; then
+                virsh start "$1"
+              fi
+              # --attach: libvirt VMs only show their display through libvirt.
+              # -s: Ctrl+Alt+F<n> switches the host's TTY instead of reaching the VM.
+              exec cage -s -- virt-viewer --attach --full-screen --wait "$1" ;;
+          esac
+        '';
+      })
+      # vm <Tab>: list, stop and every VM; vm stop <Tab>: the running ones
+      (pkgs.writeTextDir "share/bash-completion/completions/vm" ''
+        _vm() {
+          local cur=''${COMP_WORDS[COMP_CWORD]} words
+          if [ "$COMP_CWORD" -eq 1 ]; then
+            words="list stop $(virsh -c qemu:///system list --all --name 2>/dev/null)"
+          elif [ "''${COMP_WORDS[1]}" = stop ] && { [ "$COMP_CWORD" -eq 2 ] || { [ "$COMP_CWORD" -eq 3 ] && [ "''${COMP_WORDS[2]}" = -f ]; }; }; then
+            words="$(virsh -c qemu:///system list --name 2>/dev/null)"
+            [ "$COMP_CWORD" -eq 3 ] || words="-f $words"
+          fi
+          mapfile -t COMPREPLY < <(compgen -W "''${words:-}" -- "$cur")
+        }
+        complete -F _vm vm
+      '')
+    ];
   };
 in
 {

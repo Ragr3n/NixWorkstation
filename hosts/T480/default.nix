@@ -1,5 +1,5 @@
 # ThinkPad T480: a minimal host for VMs.
-{ modulesPath, ... }:
+{ modulesPath, pkgs, ... }:
 
 {
   imports = [
@@ -37,6 +37,7 @@
     theme.enable = true;
     ghostty.enable = true;
     starship.enable = true;
+    moonlight.enable = true;
   };
 
   nixpkgs.hostPlatform = "x86_64-linux";
@@ -44,6 +45,7 @@
   boot.kernelModules = [ "kvm-intel" ];
   boot.kernelParams = [ "intel_iommu=on" ];
   hardware.cpu.intel.updateMicrocode = true;
+  hardware.graphics.extraPackages = [ pkgs.intel-media-driver ]; # VA-API video decoding, for Moonlight
   services.fwupd.enable = true;
 
   system.stateVersion = "26.11";
