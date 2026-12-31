@@ -10,7 +10,8 @@ let
       if [ -n "''${WAYLAND_DISPLAY:-}''${DISPLAY:-}" ]; then
         exec ${lib.getExe pkgs.moonlight-qt} "$@"
       fi
-      exec cage -s -- ${lib.getExe pkgs.moonlight-qt} "$@"
+      # -m last: only the last connected screen, so an external monitor turns the laptop's off
+      exec cage -s -m last -- ${lib.getExe pkgs.moonlight-qt} "$@"
     '';
   };
 in
