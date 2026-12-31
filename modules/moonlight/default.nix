@@ -1,17 +1,17 @@
 # Moonlight, the game stream client. `moonlight` opens a window in a desktop, and runs full screen
-# in cage from a TTY, where Ctrl+Alt+F<n> still switches TTYs.
+# in gamescope from a TTY, where Ctrl+Alt+F<n> still switches TTYs.
 { config, lib, pkgs, ... }:
 
 let
   moonlight = pkgs.writeShellApplication {
     name = "moonlight";
-    runtimeInputs = [ pkgs.cage ];
+    runtimeInputs = [ pkgs.gamescope ];
     text = ''
       if [ -n "''${WAYLAND_DISPLAY:-}''${DISPLAY:-}" ]; then
         exec ${lib.getExe pkgs.moonlight-qt} "$@"
       fi
-      # -m last: only the last connected screen, so an external monitor turns the laptop's off
-      exec cage -s -m last -- ${lib.getExe pkgs.moonlight-qt} "$@"
+      # -O: any external screen (*) before the laptop's (eDP-1)
+      exec gamescope --backend drm -O '*,eDP-1' -- ${lib.getExe pkgs.moonlight-qt} "$@"
     '';
   };
 in

@@ -162,6 +162,7 @@ vm list              # every VM; vm stop <name> shuts one down, vm stop -f <name
 moonlight            # remote play on the T480 itself; full screen from a TTY, a window in sway
 nmtui                # Wi-Fi
 bluetui              # Bluetooth: pair controllers and headphones
+wiremix              # sound: volume, and which output plays; HDMI is preferred when connected
 ```
 
 In sway: `Super+Enter` terminal, `Super+V` virt-manager, `Super+L` lock, `Super+Shift+E` exit.
