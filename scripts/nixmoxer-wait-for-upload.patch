@@ -1,0 +1,49 @@
+nixmoxer polled the iso's size straight after the upload, and stopped with a 500 error while Proxmox's
+task was still storing a large iso. Wait for that task instead, and report it if it fails.
+
+--- a/main.py
++++ b/main.py
+@@ -89,23 +89,28 @@
+             )
+         )
+ 
+-        self.api.nodes(node).storage(storage).upload.create(
+-            content="iso",
+-            filename=open(iso, "rb"),
+-        )
++        with open(iso, "rb") as file:
++            upid = self.api.nodes(node).storage(storage).upload.create(
++                content="iso",
++                filename=file,
++            )
+ 
+-        expected_size = os.path.getsize(iso)
+-        current_size = 0
+-        logging.info(click.style("Waiting for full upload...", fg="cyan"))
+-        while current_size != expected_size:
+-            time.sleep(0.5)
+-            volume = (
+-                self.api.nodes(node)
+-                .storage(storage)
+-                .content(f"{storage}:iso/{iso_name}")
+-                .get()
++        # Proxmox stores the upload in a task of its own: wait for it, rather than for the file
++        logging.info(click.style("Waiting for Proxmox to store the iso...", fg="cyan"))
++        while True:
++            task = self.api.nodes(node).tasks(upid).status.get()
++            if task["status"] == "stopped":
++                break
++            time.sleep(1)
++        if task.get("exitstatus") != "OK":
++            logging.error(
++                click.style(
++                    f'Proxmox could not store the iso: {task.get("exitstatus")}. '
++                    f"See the task log of {upid}.",
++                    fg="red",
++                )
+             )
+-            current_size = volume["size"]
++            sys.exit(1)
+ 
+     def delete_iso(self, node, storage, iso):
+         """

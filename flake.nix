@@ -114,7 +114,9 @@
                 (pkgs.writeShellApplication {
                   name = "proxmox-vm";
                   runtimeInputs = [ pkgs.git pkgs.jq pkgs.sops
-                    inputs.proxmox-nixos.packages.x86_64-linux.nixmoxer ];
+                    (inputs.proxmox-nixos.packages.x86_64-linux.nixmoxer.overridePythonAttrs (old: {
+                      patches = (old.patches or [ ]) ++ [ ./scripts/nixmoxer-wait-for-upload.patch ];
+                    })) ];
                   text = builtins.readFile ./scripts/proxmox-vm.sh;
                 })
                 (pkgs.writeShellApplication {

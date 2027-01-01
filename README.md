@@ -230,8 +230,8 @@ n-deploy pve-nixos-01 robin@10.0.0.5  # the same, when its name doesn't resolve
 ```
 
 nixmoxer builds an installer ISO from the host's config, uploads it to the node's `local` storage, and creates the VM
-through the Proxmox API with the settings in `virtualisation.proxmox` (cores, memory, node) and
-`workstation.proxmox-guest` (storage, disk size, bridge, VLAN). The VM boots the ISO, which wipes the disk with the
+through the Proxmox API with the settings in `workstation.proxmox-guest` (node, cores, memory, storage, disk size,
+bridge, VLAN, GPU); rarer ones, such as `vmid`, can be set in `virtualisation.proxmox`. The VM boots the ISO, which wipes the disk with the
 host's `disko.nix`, installs and reboots into the system. Those settings only apply when the VM is made; change the VM
 in Proxmox afterwards. nixmoxer picks the next free VM ID unless `virtualisation.proxmox.vmid` is set, and asks before
 replacing a VM with the same ID or name.
@@ -286,7 +286,7 @@ n-deploy pve-nixos-01
 `pve-nixos-05` logs straight in to Steam's Big Picture in gamescope, on the monitor plugged into its NVIDIA GPU, and
 streams it with [Sunshine](https://github.com/LizardByte/Sunshine) to Moonlight on the T480 or `T480-nixos-02`
 (`modules/game-stream`). The GPU is passed through with `workstation.proxmox-guest.gpu`, the name of a PCI resource
-mapping. Once, on the node `pve`:
+mapping. Once, on the node with the GPU (`proxmox-02`):
 
 1. Turn on the IOMMU (`intel_iommu=on` on Intel CPUs) and check the GPU is in its own IOMMU group.
 2. In Datacenter → Resource Mappings, add a PCI mapping called `nvidia` with the GPU's functions (video and audio).

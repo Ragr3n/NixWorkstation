@@ -14,8 +14,13 @@
     };
     proxmox-guest = {
       enable = true;
+      node = "proxmox-02";
+      cores = 8;
+      memory = 16384; # MiB
       diskSize = 256; # GiB, for games
       gpu = "nvidia"; # the resource mapping in Proxmox
+      storage = "local-zfs";
+      vlan = 201;
     };
     ssh.enable = true;
     tmux.enable = true;
@@ -24,11 +29,28 @@
     unfreePackages = [ "nvidia-x11" ];
   };
 
-  virtualisation.proxmox = {
-    node = "pve";
-    cores = 8;
-    memory = 16384; # MiB
+  # Static address on its one network card, whatever its name; no automatic DHCP profile beside it
+  networking.networkmanager = {
+    settings.main.no-auto-default = "*";
+    ensureProfiles.profiles.static = {
+      connection = {
+        id = "static";
+        type = "ethernet";
+      };
+      ipv4 = {
+        method = "manual";
+        address1 = "10.0.201.55/24,10.0.201.1";
+        dns = "10.0.201.1;";
+      };
+      ipv6.method = "auto";
+    };
   };
+
+  # Addresses Sunshine's web UI accepts changes from
+  services.sunshine.settings.csrf_allowed_origins = "https://pve-nixos-05,https://10.0.201.55";
+
+  # 1080p on the monitor, which games then render at too
+  programs.steam.gamescopeSession.args = [ "-W" "1920" "-H" "1080" ];
 
   # RTX 20xx/GTX 16xx or newer: NVIDIA's open kernel modules
   services.xserver.videoDrivers = [ "nvidia" ];

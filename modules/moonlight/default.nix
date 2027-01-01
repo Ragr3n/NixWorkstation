@@ -10,8 +10,9 @@ let
       if [ -n "''${WAYLAND_DISPLAY:-}''${DISPLAY:-}" ]; then
         exec ${lib.getExe pkgs.moonlight-qt} "$@"
       fi
-      # -O: any external screen (*) before the laptop's (eDP-1)
-      exec gamescope --backend drm -O '*,eDP-1' -- ${lib.getExe pkgs.moonlight-qt} "$@"
+      # -O: any external screen (*) before the laptop's (eDP-1). --force-windows-fullscreen: Moonlight's
+      # window fills the screen, rather than being scaled with black bars.
+      exec gamescope --backend drm -O '*,eDP-1' --force-windows-fullscreen -- ${lib.getExe pkgs.moonlight-qt} "$@"
     '';
   };
 in

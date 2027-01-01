@@ -12,17 +12,14 @@
       admin = true;
       sshKeys = [ "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGGkAZg03spPiqxNGcsWlg/Q/Vc2TUHacRKLzIQnrCig robin@T480-nixos-01" ];
     };
-    proxmox-guest.enable = true;
+    proxmox-guest = {
+      enable = true;
+      node = "pve";
+    };
     ssh.enable = true;
     tmux.enable = true;
     starship.enable = true;
     secrets.enable = true;
-  };
-
-  virtualisation.proxmox = {
-    node = "pve";
-    cores = 2;
-    memory = 4096; # MiB
   };
 
   security.sudo.wheelNeedsPassword = false;

@@ -47,6 +47,9 @@ in
       autoStart = true;
       capSysAdmin = true; # captures the screen through KMS
       openFirewall = true;
+      # Its web UI refuses changes unless opened from one of these (or localhost); any port.
+      # A host reached by IP address lists that too.
+      settings.csrf_allowed_origins = lib.mkDefault "https://${config.networking.hostName}";
     };
 
     # Game sound, which Sunshine sends with the stream

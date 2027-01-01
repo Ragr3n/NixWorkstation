@@ -20,6 +20,25 @@ in
       '';
     };
 
+    node = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      example = "pve";
+      description = "Proxmox node the VM is made on. Null: pass --node to `n-bootstrap-vm`.";
+    };
+
+    cores = lib.mkOption {
+      type = lib.types.ints.positive;
+      default = 2;
+      description = "Number of CPU cores.";
+    };
+
+    memory = lib.mkOption {
+      type = lib.types.ints.positive;
+      default = 4096;
+      description = "Memory, in MiB.";
+    };
+
     storage = lib.mkOption {
       type = lib.types.str;
       default = "local-lvm";
@@ -65,6 +84,7 @@ in
 
   config = lib.mkIf cfg.enable {
     virtualisation.proxmox = {
+      inherit (cfg) node cores memory;
       autoInstall = true;
       onboot = true;
 
