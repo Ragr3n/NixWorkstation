@@ -1,5 +1,5 @@
 # Proxmox VM for games: Steam in gamescope, streamed by Sunshine, on a passed-through NVIDIA GPU
-{ modulesPath, ... }:
+{ modulesPath, pkgs, ... }:
 
 {
   imports = [
@@ -26,7 +26,11 @@
     tmux.enable = true;
     starship.enable = true;
     game-stream.enable = true;
-    unfreePackages = [ "nvidia-x11" ];
+    unfreePackages = [
+      "nvidia-x11"
+      # CUDA, for Sunshine's NVENC build
+      "cuda_cudart" "cuda_nvcc" "libnvvm" "cccl" "cuda_crt"
+    ];
   };
 
   # Static address on its one network card, whatever its name; no automatic DHCP profile beside it
@@ -46,8 +50,12 @@
     };
   };
 
-  # Addresses Sunshine's web UI accepts changes from
-  services.sunshine.settings.csrf_allowed_origins = "https://pve-nixos-05,https://10.0.201.55";
+  services.sunshine = {
+    # With CUDA, for NVIDIA's encoder (NVENC); nixpkgs' build only has Vulkan's
+    package = pkgs.sunshine.override { cudaSupport = true; };
+    # Addresses its web UI accepts changes from
+    settings.csrf_allowed_origins = "https://pve-nixos-05,https://10.0.201.55";
+  };
 
   # 1080p on the monitor, which games then render at too
   programs.steam.gamescopeSession.args = [ "-W" "1920" "-H" "1080" ];

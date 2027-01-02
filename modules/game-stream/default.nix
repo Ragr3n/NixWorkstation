@@ -6,7 +6,8 @@ let
   # Starts graphical-session.target, and with it Sunshine, for as long as Steam runs
   session = pkgs.writeShellScript "game-stream-session" ''
     systemctl --user start game-stream-session.target
-    /run/current-system/sw/bin/steam-gamescope
+    # gamescope's and Steam's output, in the journal: journalctl -t game-stream
+    systemd-cat -t game-stream /run/current-system/sw/bin/steam-gamescope
     systemctl --user stop game-stream-session.target
   '';
 in
@@ -20,7 +21,13 @@ in
 
     programs.steam = {
       enable = true;
-      gamescopeSession.enable = true;
+      gamescopeSession = {
+        enable = true;
+        # --force-composition: without it, a full-screen game goes straight to the screen, and
+        # Sunshine's capture flickers. --sdr-gamut-wideness 1: colours as the game draws them, not
+        # fitted to the gamut the monitor reports, which Sunshine would capture too.
+        args = [ "--force-composition" "--sdr-gamut-wideness" "1" ];
+      };
     };
 
     # Logs in once at boot; when Steam exits, logging in on tty1 starts it again
